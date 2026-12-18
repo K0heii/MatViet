@@ -54,4 +54,5 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Brief and PRD v1 rewritten on P-078's structure: B1/B2/B3 baseline, AI-level table, exit codes, guardrails | - |
 | An | Repo set up: process files, PRD and plan drafts, FastAPI shell with `/health`, ruff, pytest and CI | - |
