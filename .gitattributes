@@ -1,0 +1,6 @@
+# Store and check out text with LF everywhere, so Windows, CI and the Makefile see the same bytes.
+* text=auto eol=lf
+
+# Two branches can add worklog rows at the same place; the union driver keeps both sides' lines.
+# Local merges honour this; GitHub's merge button does not.
+WORKLOG.md merge=union
