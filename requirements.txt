@@ -1,0 +1,12 @@
+# Floors are the versions P-078 last verified (17/11/2026); pin exact versions once the models are wired in (ADR-002).
+
+# Core
+fastapi>=0.141.0
+uvicorn[standard]>=0.36.0
+pydantic>=2.13.0
+pydantic-settings>=2.7.0
+
+# Dev tools
+ruff>=0.8.0
+pytest>=8.0.0
+httpx>=0.28.0

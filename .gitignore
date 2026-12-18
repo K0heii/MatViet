@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Images and datasets never go into git (CLAUDE.md); eval sets keep manifests only
+data/
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Logs
+logs/
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node (frontend)
+node_modules/

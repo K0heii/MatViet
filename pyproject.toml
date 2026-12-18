@@ -1,0 +1,31 @@
+# Tool settings only; dependencies are in requirements.txt (ADR-002).
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "TID251", "TID252"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+# The app reads the clock only through src/clock.py, so tests can control time.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"datetime.datetime.now".msg = "Call src.clock.utcnow(), or take `now` as an argument."
+"datetime.datetime.utcnow".msg = "Call src.clock.utcnow(), or take `now` as an argument."
+"datetime.datetime.today".msg = "Call src.clock.utcnow(), or take `now` as an argument."
+"datetime.date.today".msg = "Call src.clock.utcnow(), or take `now` as an argument."
+"time.time".msg = "Use src.clock.monotonic() for durations, or src.clock.utcnow() for the time."
+"time.monotonic".msg = "Use src.clock.monotonic(), which tests can replace."
+
+[tool.ruff.lint.per-file-ignores]
+"src/clock.py" = ["TID251"]
+"tests/**" = ["TID251"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

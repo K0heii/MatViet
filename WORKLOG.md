@@ -1,0 +1,57 @@
+# Worklog - MatViet
+
+Decision records (ADR) come first, then the daily log, newest day on top.
+The log holds only features, decisions and important fixes: one row per task, on the day it was last worked on, at most 160 characters.
+
+---
+
+## ADR
+
+Each ADR is accepted when An merges the pull request that adds it, unless it says otherwise.
+
+### [ADR-001] Topic: a Vietnamese camera assistant for blind users that abstains when unsure (18/12/2026)
+
+**Context**: A solo graduation project of about 12 weeks, with LLM and computer vision, a measurable novelty and a demo that works in 5 minutes.
+
+**Options**: fraud detection for an e-wallet (too close to an existing project), receipt extraction with OCR and an LLM, scam-call detection (no public Vietnamese call audio; phones block call recording), address OCR with the 2025 province merger, and this camera assistant.
+
+**Decision**: the camera assistant. The VLM only suggests; answers about money and expiry dates are spoken only when a specialist module agrees, and a blurry or cut-off photo gets a retake hint instead of a guess.
+
+**Consequences**:
+
+- (+) A measurable novelty: risk-coverage curves, dangerous errors caught, retakes needed.
+- (+) Real users to pilot with, if a blind association agrees (guess, not contacted yet).
+- (-) The Vietnamese test set must be photographed and labelled by hand (about 300 photos).
+- (-) VizWiz is English; its questions are translated and judged against English answers.
+
+### [ADR-002] Stack for G1: Python 3.11, FastAPI, pip and requirements.txt, GitHub Actions (18/12/2026)
+
+**Context**: The machine has Python 3.11, git and gh, but neither uv nor make.
+
+**Options**: uv with a lock file; pip with `requirements.txt` floors, as in P-078.
+
+**Decision**: pip with `requirements.txt` for now; tool settings in `pyproject.toml`; CI on GitHub's hosted runner, which is free for a public repository.
+
+**Consequences**:
+
+- (+) No new tool to install; the same setup as P-078.
+- (-) No lock file, so a model library's new release can change eval results; pin exact versions once the models are wired in, or move to uv in a new ADR.
+- (-) `make` is missing on Windows; `CONTRIBUTING.md` gives every command without it.
+
+### [ADR-003] Name: MatViet (18/12/2026)
+
+**Decision**: the repository and the product are MatViet ("Mắt Việt").
+
+**Consequences**:
+
+- (-) "Mắt Việt" is also the name of an eyewear retail chain in Vietnam (guess, not checked); revisit the product name before any public launch.
+
+---
+
+## Log
+
+### 18/12/2026
+
+| Who | What | Time |
+| --- | --- | --- |
+| An | Repo set up: process files, PRD and plan drafts, FastAPI shell with `/health`, ruff, pytest and CI | - |
