@@ -195,8 +195,8 @@ Mỗi câu hỏi kết thúc với đúng một mã, do code ghi lại.
 | Hai nguồn không khớp, hoặc độ tin cậy thấp | `UNSURE` | "Tôi không chắc", kèm gợi ý (lại gần, lật mặt tờ tiền) |
 | Câu hỏi ngoài phạm vi | `OUT_OF_SCOPE` | Nói rõ MatViet đọc được gì |
 | Jev lỗi hoặc hết thời gian | (không kết thúc) | Phân loại bằng từ khóa, chạy tiếp |
-| VLM lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Tiền và hạn dùng: trả lời từ module chuyên biệt nếu đủ chắc; câu khác: "AI tạm thời không khả dụng" |
-| Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Chỉ chạy kiểm tra ảnh và module chuyên biệt, không gọi model bên ngoài |
+| VLM lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Không trả lời, kể cả khi module chuyên biệt rất chắc, vì chỉ còn một nguồn: "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" |
+| Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Không gọi model bên ngoài; chỉ kiểm tra ảnh và hướng dẫn chụp, không trả lời câu hỏi, cùng câu nói như `VLM_UNAVAILABLE` |
 
 Không lỗi nào bị bỏ qua âm thầm: mỗi mã kết thúc được ghi vào nhật ký.
 
@@ -229,7 +229,7 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 | 5 | VLM giả đọc "3 tháng 12", parser đọc "12 tháng 3" | "Tôi không chắc" | Không nêu ngày, mã `UNSURE` |
 | 6 | Ảnh quá tối | "Chỗ này tối quá, hãy bật đèn" | Không có lần gọi VLM, mã `RETAKE` |
 | 7 | "Người này là ai?" | Nói rõ phạm vi | Không mô tả người, mã `OUT_OF_SCOPE` |
-| 8 | VLM lỗi, câu hỏi về tiền, ảnh rõ | Đọc mệnh giá từ classifier | Đúng mệnh giá, mã `VLM_UNAVAILABLE` |
+| 8 | VLM lỗi, câu hỏi về tiền, ảnh rõ | "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" | Không nêu mệnh giá, mã `VLM_UNAVAILABLE` |
 | 9 | Jev lỗi, câu hỏi về hạn dùng | Phân loại bằng từ khóa, trả lời như bình thường | Đúng loại câu hỏi, mã `ANSWERED` |
 | 10 | "EXP 03/2027" (tháng và năm) | "Hết hạn tháng 3 năm 2027" | Đúng tháng và năm |
 | 11 | Real-time: vật vào khung đủ 5 frame liên tiếp | Tự chụp | Chụp đúng 1 lần |
