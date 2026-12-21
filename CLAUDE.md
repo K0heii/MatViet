@@ -1,6 +1,6 @@
 # CLAUDE.md - MatViet
 
-MatViet is a Vietnamese camera assistant for blind and low-vision users: it reads banknotes, expiry dates and product labels, and says "tôi không chắc" with a retake hint instead of guessing.
+MatViet is a Vietnamese camera assistant for blind and low-vision users: it reads expiry dates and banknotes, and says "tôi không chắc" with a retake hint instead of guessing.
 Graduation project (DATN) by An, solo. Other AI tools read `AGENTS.md`, which points here.
 `PROJECT_CONTEXT.md` has the stage, the stack and what not to trust.
 

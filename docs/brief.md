@@ -1,61 +1,94 @@
 # Brief - MatViet
 
-Bản v1 ngày 18/12/2026, theo khung brief của P-078.
+Bản v2 ngày 21/12/2026, theo khung brief của P-078, sửa sau buổi hỏi xoáy (ADR-004).
 Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc sửa sau các buổi phỏng vấn ở tuần 2 (`docs/research/interviews.md`).
 
 ## 1. Problem statement
 
 - **Actor:** Người khiếm thị và người thị lực kém đã dùng điện thoại thông minh có trình đọc màn hình.
-- **Workflow:** Khi cần biết mệnh giá tờ tiền, hạn sử dụng hay tên một sản phẩm, họ nhờ người sáng mắt bên cạnh, tự sờ (với tiền), hoặc chụp ảnh và hỏi một ứng dụng dùng AI (guess, chờ phỏng vấn).
-- **Bottleneck:** Phải có người sáng mắt bên cạnh; khó chĩa camera cho trúng vật khi không nhìn thấy; ứng dụng AI hiện có trả lời tự tin cả khi ảnh mờ hoặc chụp lệch, và người dùng không tự kiểm tra lại được (guess, chờ phỏng vấn).
-- **Impact:** Đưa nhầm tiền, dùng đồ đã hết hạn, mất tự chủ trong việc mua bán (chờ phỏng vấn: cần lời kể về lần gần nhất chuyện này xảy ra).
-- **Success metric:** Trên bộ held-out tiếng Việt (PRD mục 1): lỗi nguy hiểm (sai mệnh giá, sai hạn dùng) trên các câu được trả lời ≤ 1%, trả lời được ≥ 70% số ảnh trả lời được, từ chối thừa ≤ 20% (tất cả là guess, chốt ở tuần 2).
-- **Boundary:** MatViet không dẫn đường, không nhận diện người, không tư vấn thuốc, không đọc văn bản dài, và không đoán khi không chắc (PRD non-goals).
+- **Workflow:** Khi cần biết hạn sử dụng hay mệnh giá tờ tiền, họ nhờ người sáng mắt, tự sờ (với tiền), hoặc chụp ảnh và hỏi một ứng dụng AI (guess, chờ phỏng vấn).
+- **Bottleneck:** Khó chĩa camera cho trúng khi không nhìn thấy; khi ảnh mờ hoặc lệch, AI có thể vẫn trả lời tự tin và người dùng không tự kiểm tra lại được.
+- **Impact:** Dùng đồ đã hết hạn, đưa nhầm tiền (chờ phỏng vấn: cần lời kể về lần gần nhất chuyện này xảy ra).
+- **Success metric:** Ít lỗi nguy hiểm hơn Gemini được dặn từ chối, ở cùng mức coverage; coverage ≥ 80% (guess). Chi tiết ở PRD mục 1.
+- **Boundary:** Chỉ hạn sử dụng và tiền. Không đọc nhãn, không mô tả, không dẫn đường, không tư vấn thuốc (PRD non-goals).
 
 ## 2. Who first
 
 - **Serve first:** Người khiếm thị hoàn toàn đã quen dùng điện thoại với trình đọc màn hình, vì họ không thể tự kiểm tra câu trả lời của AI bằng mắt (guess: Android hay iPhone chờ phỏng vấn).
 - **Turned down:**
-  - Người thị lực kém còn đọc được chữ to bằng kính lúp hoặc phóng to màn hình: họ tự kiểm tra lại được, nên cái giá của câu trả lời sai thấp hơn.
-  - Người khiếm thị không dùng điện thoại thông minh: cần một thiết bị khác, ngoài phạm vi.
-  - Dẫn đường, tránh vật cản: một lỗi gây nguy hiểm trực tiếp và cần xử lý video liên tục, ngoài phạm vi.
+  - Người thị lực kém còn đọc được chữ to bằng kính lúp hoặc phóng to màn hình: họ tự kiểm tra lại được.
+  - Người khiếm thị không dùng điện thoại thông minh: cần một thiết bị khác.
+  - Người cần một trợ lý đa năng: Gemini và Be My Eyes đã làm.
 
 ## 3. Evidence
 
+### Từ phỏng vấn
+
 Chưa có. Chỉ trích dẫn nguyên văn từ `docs/research/interviews.md`, ghi theo mã người được phỏng vấn, và ghi lại cả điều đi ngược ý tưởng.
+
+- Hỗ trợ: (chờ phỏng vấn)
+- Ngược với MatViet: (chờ phỏng vấn)
+
+### Từ tài liệu (tra ngày 21/12/2026)
 
 Hỗ trợ:
 
-- (chờ phỏng vấn)
+- Trong khảo sát của AFB ở Mỹ, 61 người mù và thị lực kém, tức 21% số người dùng AI mô tả ảnh, nói AI đã sai và gây hại cho họ ([AFB, 8/2026](https://afb.org/sites/default/files/2026-09/New%20Doors%20New%20Locks%20-%20AI%20Blindness%20Report%20-%20Accessible.pdf)).
+- Khi mô tả sản phẩm, VLM tốt nhất đúng 98% trên ảnh đẹp nhưng chỉ 75% trên ảnh có lỗi chất lượng ([CHI 2026](https://arxiv.org/abs/2511.08917)).
+- Trên 600 nhãn thực phẩm Việt Nam, VLM đọc trường hạn dùng kém hơn tên sản phẩm ([Discover Artificial Intelligence, 2026](https://link.springer.com/article/10.1007/s44163-026-02877-7); mới đọc tóm tắt và [repo](https://github.com/hoadm-net/ViFoodLabel-VLM), chưa đọc toàn văn).
+- Chỉ dặn VLM từ chối và hướng dẫn chụp lại thì vẫn còn 16-29% ảnh không trả lời được bị trả lời bịa ([answer-or-guide](https://github.com/martinBlancoDev/answer-or-guide), dự án GitHub, chưa qua bình duyệt).
 
 Ngược với MatViet:
 
-- (chờ phỏng vấn)
+- Cũng dự án đó cho thấy riêng việc đổi prompt đã giảm tỷ lệ bịa từ 48-67% xuống 16-29%, không cần thêm module nào.
+- Gemini Guided Vision miễn phí trên Android và chỉ người dùng cách di chuyển camera ([Google, 10/2026](https://blog.google/innovation-and-ai/products/gemini-app/guided-vision-gemini-live/)). Chưa biết có hỗ trợ tiếng Việt không.
+- Be My Eyes mở bản beta video trực tiếp với AI ([18/12/2026](https://www.bemyeyes.com/news/be-my-eyes-launches-live-ai-visual-assistance/)).
+- Kính AI của hai học sinh Cần Thơ đọc tiền Việt, chỉ xác nhận khi ít nhất hai lần đọc khớp nhau, không thì yêu cầu chụp lại ([Tuổi Trẻ, 15/12/2026](https://tuoitre.vn/kinh-ai-doc-menh-gia-tien-viet-ho-tro-nguoi-khiem-thi-100261215123411709.htm)).
+- Chỉ khoảng 20.000 trong hơn 72.000 hội viên Hội Người mù thường xuyên dùng máy tính hoặc điện thoại thông minh ([VnEconomy, 1/2026](https://vneconomy.vn/techconnect/chuyen-doi-so-va-ai-chia-khoa-mo-rong-co-hoi-hoa-nhap-cho-nguoi-khuyet-tat.htm)).
+
+Đánh giá đầy đủ so với Gemini: `docs/research/gemini-evaluation.md`.
 
 ## 4. Why this level of AI
 
-- **Rule (OCR và biểu thức chính quy):** Không đủ. Đọc được hạn dùng in rõ, nhưng không hiểu câu hỏi tự do, không nhận ra sản phẩm, và không biết ảnh có trả lời được hay không. MatViet giữ quy tắc cho những gì quy tắc làm chắc chắn: parser ngày, kiểm tra khung hình, quyết định trả lời hay từ chối.
-- **VLM trả lời thẳng:** Đọc được mọi loại ảnh nhưng trả lời cả khi ảnh không đủ thông tin. Đây là baseline B1 mà MatViet đo để so sánh.
-- **Agent:** Không cần. Các bước của MatViet cố định và do code điều khiển (kiểm tra ảnh, phân loại câu hỏi, gọi model, kiểm chứng, trả lời hoặc hướng dẫn chụp lại); không có bước nào mà model phải tự chọn bước tiếp theo. MatViet là một Workflow có model ở từng bước, cộng với cơ chế từ chối.
+- **Rule (OCR và parser ngày):** Đủ khi chữ in rõ, yếu với chữ in chấm và ảnh rung (guess, đo ở tuần 2).
+- **Gemini thẳng:** Đọc ảnh xấu tốt hơn (guess), nhưng lời dặn từ chối chỉ là prompt. Đây là baseline B1.
+- **MatViet:** Gemini đề xuất, nguồn thứ hai và code kiểm chứng.
+- **Agent:** Không cần. Các bước cố định và do code điều khiển.
 
 ## 5. Positioning
 
-MatViet giúp người khiếm thị tự đọc mệnh giá tiền, hạn sử dụng và nhãn sản phẩm bằng camera điện thoại, bằng một VLM có câu trả lời được module chuyên biệt kiểm chứng và được phép nói "tôi không chắc" kèm hướng dẫn chụp lại, khác với các ứng dụng AI hiện nay vốn trả lời cả khi ảnh xấu, ở mục tiêu lỗi nguy hiểm ≤ 1% trên các câu được trả lời mà vẫn trả lời được ≥ 70% ảnh trả lời được (chưa đo; sẽ đo trên bộ held-out tiếng Việt).
+MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh Gemini cho hai việc mà trả lời sai thì nguy hiểm, hạn sử dụng và tiền Việt Nam, và đo xem lớp đó giảm được bao nhiêu lỗi so với việc chỉ dặn Gemini từ chối (chưa đo).
 
 **Đóng góp của đồ án:**
 
-1. Trả lời có chọn lọc: kiểm chứng chéo VLM với module chuyên biệt và hướng dẫn chụp lại, đo bằng đường cong risk-coverage.
-2. Bản địa hóa tiếng Việt có đo đạc: khoảng cách giữa hỏi bằng tiếng Anh và tiếng Việt, và tỷ lệ lỗi đọc ngày theo kiểu tháng trước ngày.
-3. Bộ ảnh kiểm thử tiếng Việt khoảng 300 ảnh.
+1. Số đo cho câu hỏi nghiên cứu ở PRD mục 1, kể cả khi kết quả là "không giảm".
+2. Bộ ảnh hạn dùng tiếng Việt chụp trong điều kiện xấu, công bố kèm nhãn, không có người trong ảnh.
+3. Mã nguồn mở và báo cáo lỗi: ngày mơ hồ, chữ in chấm, ảnh bị cắt.
 
 ## 6. Decision
 
-Go. Stop threshold:
+**Go có điều kiện.** Đồ án tốt nghiệp (70%): làm được. Nghiên cứu (30%): khoảng trống hẹp nhưng có. Tác động ngoài đời: chưa có bằng chứng.
 
-> Nếu trên bộ held-out hoặc sau 2 vòng pilot với người dùng thật, xảy ra bất kỳ điều nào sau đây:
->
-> - lỗi nguy hiểm trên các câu được trả lời vượt 1% (guess),
-> - hoặc từ chối thừa vượt 20% (guess), tức người dùng phải chụp lại quá nhiều để dùng được,
-> - hoặc người tham gia pilot không làm theo được hướng dẫn chụp lại,
->
-> thì MatViet không được dùng để đọc tiền và hạn dùng; chỉ giữ chế độ kiểm tra và hướng dẫn chụp ảnh, và báo cáo kết quả như một phát hiện.
+### Chốt vào CN 03/01/2027
+
+Các ngưỡng dưới đây là guess.
+
+- **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng.
+- **Điều kiện B, cách hiện có còn sai:** các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ thật, **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe. Nếu chưa đạt, thêm ảnh khó hơn và thử lại một lần.
+
+| Kết quả | Quyết định |
+| --- | --- |
+| Đạt cả A và B | **Go** |
+| Chỉ đạt một trong hai | **Go có điều kiện:** làm như bài đánh giá, không hứa tác động |
+| Chưa phỏng vấn đủ 3 người | **Not yet:** lùi hạn một tuần, rồi theo rủi ro 1 của PRD |
+| Không đạt cả hai | **No-go:** đổi bài toán, giữ lại bộ khung đánh giá |
+
+### Ngưỡng dừng trước pilot
+
+Không đưa một chế độ cho người dùng pilot nếu, trên held-out, có bất kỳ điều nào sau:
+
+- B3 không ít lỗi nguy hiểm hơn B1;
+- B3 có hơn 2 lỗi nguy hiểm (guess);
+- coverage dưới 60% (guess).
+
+Khi đó báo cáo kết quả như một phát hiện, và chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp.
