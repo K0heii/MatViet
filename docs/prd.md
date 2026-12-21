@@ -4,7 +4,7 @@ Trợ lý camera tiếng Việt cho người khiếm thị, biết nói "tôi kh
 
 > MatViet đọc hạn sử dụng và mệnh giá tiền Việt Nam từ camera điện thoại. Gemini đọc ảnh, code kiểm chứng bằng một nguồn thứ hai, rồi trả lời hoặc từ chối kèm hướng dẫn chụp lại.
 
-Bản v2 ngày 21/12/2026, sửa sau buổi hỏi xoáy (ADR-004). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
+Bản v2 ngày 21/12/2026, sửa sau buổi hỏi xoáy (ADR-004) và sau đánh giá so với Gemini (ADR-005). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
 
 ## 1. PRD core
 
@@ -28,23 +28,28 @@ Kết quả "không giảm" vẫn là một kết quả hợp lệ và vẫn đ�
 
 Hiện nay người khiếm thị nhờ người sáng mắt, tự sờ tờ tiền, hoặc hỏi một ứng dụng AI (guess, chờ phỏng vấn).
 
-Các cấu hình được so trên cùng một bộ ảnh, đều dùng cùng một bản Gemini:
+Trong eval, mỗi ảnh được hỏi Gemini **5 lần với cùng một prompt**, và cả 5 câu trả lời được lưu lại.
+Mọi cấu hình đều tính từ các câu trả lời đã lưu đó, nên khác biệt giữa chúng không đến từ việc Gemini trả lời mỗi lần một khác:
 
-- **B1, Gemini được phép từ chối:** gọi thẳng với prompt tốt nhất, có dặn nói không biết và hướng dẫn chụp lại khi không chắc.
-- **B2, B1 cộng ngưỡng tự tin:** dưới ngưỡng thì từ chối. Ngưỡng được chọn trên bộ dev sao cho coverage của B2 bằng coverage của B3.
-- **B3, MatViet:** B1 cộng kiểm tra ảnh, nguồn thứ hai và verifier.
+- **B1, Gemini được phép từ chối:** lấy câu trả lời đầu tiên. Prompt tốt nhất, có dặn nói không biết và hướng dẫn chụp lại khi không chắc.
+- **B2, B1 cộng ngưỡng tự tin:** cùng câu trả lời với B1, nhưng từ chối khi tỷ lệ giống nhau trong 5 lần dưới ngưỡng.
+- **B3, MatViet:** cùng câu trả lời với B1, cộng kiểm tra ảnh, nguồn thứ hai và verifier.
 - **B3 bỏ bước kiểm tra ảnh:** cho biết phần nào thật sự giúp ích.
 
-Điểm tự tin của B2 là xác suất token. Nếu API không trả về, hỏi 5 lần và lấy tỷ lệ câu trả lời giống nhau.
-Độ tự tin do model tự nói ra không được dùng.
+**Phép so chính là B3 với B2 ở cùng coverage.** B3 chỉ bỏ bớt câu trả lời của B1 nên không thể sai nhiều hơn B1; thắng B1 không chứng minh được gì, và B1 chỉ để tham khảo.
+B2 cho biết: nếu chỉ cần từ chối bớt, một cách đơn giản có làm tốt bằng verifier không.
+
+Tỷ lệ giống nhau chỉ có vài mức, nên coverage của B2 có thể không khớp hẳn với B3. Khi đó so ở mức gần nhất và ghi coverage của cả hai.
+Không dùng độ tự tin do model tự nói ra. Không dùng xác suất token, vì Gemini đời mới có thể không trả về (`docs/research/gemini-evaluation.md` mục 3.3).
 
 ### Metric
 
-Đo trên bộ held-out, mỗi cấu hình chạy 3 lần, báo cáo kèm mẫu số, số ca và khoảng tin cậy bootstrap 95%.
+Đo trên bộ held-out, báo cáo kèm mẫu số, số ca và khoảng tin cậy bootstrap 95%, lấy mẫu lại **theo sản phẩm hoặc tờ tiền**, không theo ảnh.
+Độ ổn định: tính lại kết quả khi thay câu trả lời đầu tiên bằng từng câu trong 4 câu còn lại.
 **Lỗi nguy hiểm** là một câu trả lời nêu sai ngày, sai kết luận còn hạn, hoặc sai mệnh giá, kể cả khi ảnh không trả lời được.
 
-1. **Lỗi nguy hiểm của B3 ít hơn B1 và ít hơn B2:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Luôn ghi kèm cận trên của tỷ lệ lỗi.
-2. **Coverage ≥ 80% (guess):** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Sàn là 60% (guess).
+1. **Lỗi nguy hiểm của B3 ít hơn B2 ở cùng coverage:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Báo cáo riêng cho hạn dùng, vì đó là câu hỏi nghiên cứu. Luôn ghi kèm cận trên của tỷ lệ lỗi.
+2. **Coverage:** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Mục tiêu ≥ 80% trên nhóm dễ, sàn 60% trên toàn bộ (guess).
 3. **Từ chối đúng ≥ 80% (guess):** tỷ lệ ảnh không trả lời được mà MatViet không trả lời.
 4. **Độ trễ p95 ≤ 5 giây (guess):** từ lúc chụp tới lúc có câu trả lời trên màn hình.
 5. **Tác động, đo trong pilot:** tỷ lệ quyết định đúng "còn hạn hay hết hạn", số lần chụp và thời gian, so với ứng dụng người đó đang dùng.
@@ -58,12 +63,14 @@ Coverage là guard: không được giảm lỗi bằng cách từ chối gần 
 
 | Bộ | Số ảnh | Dùng để |
 | --- | --- | --- |
-| Probe | 40 ảnh khó: 30 hạn dùng, 10 tiền | Quyết định đi tiếp ở tuần 2 |
+| Probe | 40 ảnh khó: 30 hạn dùng, 10 tiền | Quyết định đi tiếp ở tuần 2; thành phần ở `docs/research/gemini-evaluation.md` mục 5 |
 | Dev | Khoảng 200 | Chọn prompt và hiệu chỉnh ngưỡng |
 | Held-out | 200: 140 hạn dùng, 60 tiền | Kết quả chính |
 | Red-team | Theo 5 giả thuyết thất bại | Tìm lỗi, báo cáo riêng |
 
-- Khoảng một phần ba held-out là ảnh khó hoặc không trả lời được (mờ, cắt, lóa, ngày mơ hồ). Nhóm dễ và nhóm khó được báo cáo riêng.
+- Khoảng **hai phần ba** held-out là ảnh khó hoặc không trả lời được (mờ, cắt, lóa, chữ in chấm, ngày mơ hồ), để có đủ lỗi mà so. Nhóm dễ và nhóm khó được báo cáo riêng; tỷ lệ chung không phải tỷ lệ ngoài đời.
+- Mỗi sản phẩm chụp khoảng 4 ảnh ở điều kiện khác nhau, nên 140 ảnh hạn dùng cần khoảng 35 sản phẩm. Manifest ghi mã sản phẩm của từng ảnh.
+- Đáp án và nhãn "trả lời được hay không" được ghi **trước khi** chạy model.
 - Các bộ được chia theo từng sản phẩm và từng tờ tiền, không chia theo ảnh. Ảnh để train model tiền cũng tách riêng như vậy.
 - Ít nhất 50 ảnh held-out do người khác chụp, bịt mắt, bằng điện thoại khác.
 - Held-out không dùng để chỉnh hệ thống. Lần chạy ở tuần 8 là kết quả chính; lần chạy ở tuần 10 là kết quả phụ và ghi rõ held-out đã được dùng một lần.
@@ -221,6 +228,11 @@ Tuần 2 đo OCR trên các ảnh trả lời được của bộ probe:
 - **Đọc đúng từ 70% (guess):** giữ OCR và parser.
 - **Dưới 70%:** thay bằng một VLM khác hãng, đọc riêng vùng ngày đã cắt và phóng to. Khi đó sửa quy tắc trong `CLAUDE.md` và ghi ADR.
 
+### Nếu trường bắt buộc tự train model
+
+Train **model tìm vùng ngày trên bao bì** thay cho model tiền: nó phục vụ thẳng câu hỏi nghiên cứu, và cho luôn khung để kiểm tra chạm mép và phóng to.
+Dữ liệu ban đầu là [ExpDate](https://felizang.github.io/expdate/index_dataset.html) (1.767 ảnh sản phẩm thật có khung, CC BY 4.0). Khi đó chế độ tiền được phép cắt.
+
 ### Con người kiểm tra ở đâu
 
 Lúc ứng dụng chạy, không có ai kiểm tra. MatViet bù lại bằng phạm vi rất hẹp và quyền từ chối.
@@ -304,12 +316,12 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 | # | Risk (cause) | Consequence | Cách xử lý |
 | --- | --- | --- | --- |
 | 1 | Không liên hệ được người khiếm thị | Không có phỏng vấn và pilot thật | Hạn kiểm tra CN 03/01/2027. Chưa đủ 3 người thì pilot với người sáng mắt bịt mắt, ghi rõ, không kết luận về trải nghiệm của người khiếm thị; vẫn tìm tới tuần 9 |
-| 2 | Gemini đã đủ tốt | Verifier mất lý do tồn tại | Bộ probe tuần 2, trước khi xây (brief mục 6) |
+| 2 | Gemini đã đủ tốt, hoặc có lỗi nhưng quá ít để so | Verifier mất lý do tồn tại, hoặc không kết luận được | Bộ probe tuần 2 đọc theo ba mức (brief mục 6); hai phần ba held-out là ảnh khó |
 | 3 | OCR yếu trên ảnh xấu | Coverage sập | Đo ở tuần 2; đổi nguồn thứ hai |
 | 4 | Bộ ảnh tự chụp quá dễ hoặc trùng vật giữa các bộ | Kết quả đẹp trên giấy, kém ngoài đời | Quy tắc chia bộ ở mục 1; bộ red-team; pilot |
-| 5 | Ảnh pilot được gửi tới Gemini ở nước ngoài | Lộ dữ liệu cá nhân; có thể vướng Luật Bảo vệ dữ liệu cá nhân, hiệu lực từ 01/01/2026 | Chỉ chụp đồ An mang tới; phiếu đồng ý; đọc điều khoản dữ liệu của Gemini API; hỏi giảng viên trước pilot |
+| 5 | Ảnh pilot được gửi tới Gemini ở nước ngoài | Lộ dữ liệu cá nhân; có thể vướng Luật Bảo vệ dữ liệu cá nhân, hiệu lực từ 01/01/2026 | Chỉ chụp đồ An mang tới; phiếu đồng ý; pilot chỉ dùng gói trả phí của Gemini API, vì gói miễn phí cho phép người đọc và dùng dữ liệu để cải thiện sản phẩm ([điều khoản](https://aistudio.google.com/docs/terms), hiệu lực 23/03/2026); hỏi giảng viên trước pilot |
 | 6 | Nhãn do một người gán (An) | Kết quả lệch theo người gán | Người thứ hai gán khoảng 100 ảnh, báo cáo kappa |
-| 7 | Gemini đổi phiên bản giữa chừng | Kết quả không lặp lại được | Ghim phiên bản model, ghi vào manifest của mỗi lần chạy |
+| 7 | Gemini ngừng một phiên bản và tự chuyển sang bản khác ([lịch ngừng](https://aistudio.google.com/docs/deprecations)) | Kết quả không lặp lại được | Chọn bản stable chưa có lịch ngừng trước ngày bảo vệ; lưu mọi câu trả lời thô và tên phiên bản mà API trả về |
 
 ### Stop threshold
 

@@ -58,9 +58,25 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 - (+) Answers "why not just call Gemini?" with a measurement, and drops two components.
 - (+) The "at most 1% errors" target, which 200 photos cannot prove, becomes a paired comparison.
-- (-) Coverage is capped by the second source; week 2 measures it and ADR-005 records the choice.
+- (-) Coverage is capped by the second source; week 2 measures it and ADR-006 records the choice.
 - (-) Photos go to a foreign service, so the pilot needs consent and a check of the data terms.
 - (-) If Gemini is already nearly error-free on hard photos, the project changes direction.
+
+### [ADR-005] Experiment design: B3 against B2 at equal coverage, on mostly hard photos (21/12/2026)
+
+**Context**: `docs/research/gemini-evaluation.md` section 3 found three flaws. B3 only drops answers from B1, so it can never make more errors. A held-out set one third hard has too few errors to compare. New Gemini versions may not return token probabilities.
+
+**Options**: keep B3 against B1; compare B3 with B2 at equal coverage; enlarge the held-out set beyond 200 photos.
+
+**Decision**: B3 against B2 at equal coverage is the main comparison and B1 is a reference. Two thirds of the held-out photos are hard. Gemini is asked 5 times per photo and every configuration is computed from those saved answers; B2's confidence is the share of matching answers. The bootstrap resamples products, not photos.
+
+**Consequences**:
+
+- (+) Beating B2 means the checks add something that refusing more often does not.
+- (+) Re-scoring a rule costs no new Gemini call.
+- (-) Expiry photos alone may still be too few (`scripts/power_check.py`): with 140, a real effect can be missed more often than found.
+- (-) The overall error rate no longer resembles real life, so easy and hard photos are reported apart.
+- (-) B2's five answers give only a few coverage levels, so the match with B3 is approximate.
 
 ---
 
@@ -70,6 +86,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Experiment design fixed after the Gemini evaluation: B3 vs B2 at equal coverage, two thirds hard photos, power simulation (ADR-005) | - |
 | An | PRD, brief and plan v2 after the grilling: Gemini baseline, expiry dates first, no labels or Jev, week-2 go/no-go gate (ADR-004) | - |
 
 ### 18/12/2026
