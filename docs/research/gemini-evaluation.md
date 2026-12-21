@@ -56,3 +56,31 @@ Tuy nhiên, luận điểm này **chỉ đứng vững nếu đo được trên 
 - **Thu hẹp phạm vi để tránh vỡ tiến độ:**
   1. Cân nhắc bỏ tác vụ nhãn sản phẩm nếu không có cơ chế verifier chặt, dồn toàn lực vào tiền VND và HSD.
   2. Bỏ `Jev` nếu không có lý do bắt buộc; thay bằng phân loại cục bộ nhẹ hoặc nút chọn chế độ trực tiếp.
+
+---
+
+## 5. Đánh giá lại bản kế hoạch v2 (sau ADR-004): Có đủ tầm làm DATN không?
+
+Ngày cập nhật: 21/12/2026, sau khi rà lại `WORKLOG.md` (ADR-004), `docs/prd.md` v2 và `docs/project/plan.md`.
+
+### Đủ tầm để làm Đồ án Tốt nghiệp (DATN)
+Về mặt thiết kế nghiên cứu và kỹ thuật phần mềm, **bản v2 đủ tầm làm một DATN tốt**, chặt chẽ hơn nhiều so với bản v1 nếu thực hiện đúng kế hoạch:
+- **Câu hỏi nghiên cứu sắc và đo được:** kiểm chứng chéo bằng nguồn thứ hai có thực sự giảm lỗi nguy hiểm so với Gemini đã được dặn từ chối, ở cùng mức coverage, hay không.
+- **Thiết kế thí nghiệm nghiêm túc:** dùng chung cùng một bản Gemini cho B1, B2 và B3; so sánh bắt cặp kèm bootstrap CI; có ablation (B3 bỏ kiểm tra ảnh); viết PREREG trước khi chạy held-out; tách tập dữ liệu theo từng sản phẩm và từng tờ tiền để tránh rò rỉ dữ liệu; có người gán nhãn thứ hai tính kappa.
+- **Có cổng dừng sớm ở tuần 2 (03/01/2027):** tự kiểm tra bằng 40 ảnh khó trước khi đầu tư 10 tuần phát triển.
+
+### 4 rủi ro vẫn cần xử lý thẳng
+1. **Kỳ vọng của hội đồng về việc tự train model:** Nhiều hội đồng DATN yêu cầu sinh viên phải tự train hoặc fine-tune mô hình thay vì chỉ gọi API và viết quy tắc. Cần hỏi giảng viên ngay tuần 1; nếu bắt buộc tự train thì không được cắt phần fine-tune model tiền (hoặc phải có model tự train cho phần phát hiện vùng hạn dùng).
+2. **Rủi ro kết quả âm ở tuần 2:** Nếu probe 40 ảnh khó cho thấy Gemini gọi thẳng gần như không sai, hoặc OCR yếu quá khiến coverage tụt dưới 60%, cần sẵn sàng xoay trục sớm ở tuần 2 vì kết quả "không cải thiện" thường khó lấy điểm cao khi bảo vệ DATN.
+3. **Khối lượng tự chụp và gán nhãn dữ liệu lớn cho 1 người:** Tổng cộng gồm 40 ảnh probe, 200 dev, 200 held-out (ít nhất 50 ảnh nhờ người khác bịt mắt chụp), bộ red-team và bộ ảnh train tiền, tất cả phải tách theo từng sản phẩm/tờ tiền khác nhau. Cần kiểm soát chặt tiến độ thu thập ảnh ở tuần 3 đến tuần 5.
+4. **Phụ thuộc người ngoài và lịch Tết:** Việc hẹn 5 đến 8 buổi phỏng vấn người khiếm thị trong 2 tuần cuối năm dương lịch có thể chậm hơn dự kiến, và tuần 7, tuần 8 vướng Tết Nguyên Đán. Không để việc chờ lịch phỏng vấn làm tắc bước chạy probe 40 ảnh ở tuần 2.
+
+### Về `Jev`: Không nên đưa lại vào v2
+Quyết định bỏ `Jev` trong ADR-004 là đúng và không nên làm lại, kể cả khi đủ khả năng kỹ thuật:
+- Bản v2 đã dùng giao diện **2 nút chế độ** (Hạn dùng / Tiền), không còn câu hỏi tự do bằng giọng nói, nên bài toán phân loại câu hỏi không còn tồn tại.
+- Thêm `Jev` chỉ cộng thêm độ trễ vào trần 5 giây, tăng thêm điểm lỗi phụ thuộc OpenRouter, và không đóng góp vào câu hỏi nghiên cứu chính.
+
+### Kết luận thực tế cho giai đoạn G1
+Kế hoạch v2 đã đủ tốt để đi tiếp (Go cho G1), chưa cần sửa thiết kế thêm. Hai việc ưu tiên cao nhất ngay lúc này:
+1. Hỏi giảng viên hướng dẫn về tiêu chí chấm (đặc biệt là yêu cầu tự train model).
+2. Chạy xong probe 40 ảnh khó trên Gemini và OCR ở tuần 2 để lấy số đo thật trước khi chốt bước tiếp theo.
