@@ -1,9 +1,10 @@
 # MatViet
 
-Trợ lý camera tiếng Việt cho người khiếm thị: đọc mệnh giá tiền, hạn sử dụng và nhãn sản phẩm.
+Trợ lý camera tiếng Việt cho người khiếm thị: đọc hạn sử dụng và mệnh giá tiền.
+Gemini đọc ảnh, một nguồn thứ hai kiểm chứng trước khi trả lời.
 Khi ảnh mờ hoặc bị cắt, MatViet nói "tôi không chắc" và hướng dẫn chụp lại thay vì đoán.
 
-Graduation project (DATN) by An. Status (18/12/2026): G1, the repository and the design drafts; no model is wired in yet.
+Graduation project (DATN) by An. Status (21/12/2026): G1, conditional go; no model is wired in yet.
 
 ## Documents
 
@@ -13,6 +14,7 @@ Graduation project (DATN) by An. Status (18/12/2026): G1, the repository and the
 | PRD: scope, AI design, metrics, acceptance tests, risks | [docs/prd.md](docs/prd.md) |
 | 12-week plan and milestones | [docs/project/plan.md](docs/project/plan.md) |
 | Interviews | [docs/research/interviews.md](docs/research/interviews.md) |
+| MatViet against Gemini | [docs/research/gemini-evaluation.md](docs/research/gemini-evaluation.md) |
 | Decisions (ADR) and daily log | [WORKLOG.md](WORKLOG.md) |
 | Weekly journal | [JOURNAL.md](JOURNAL.md) |
 | How to contribute and every command | [CONTRIBUTING.md](CONTRIBUTING.md) |

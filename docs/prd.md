@@ -2,11 +2,11 @@
 
 Trợ lý camera tiếng Việt cho người khiếm thị, biết nói "tôi không chắc"
 
-> MatViet đọc mệnh giá tiền Việt Nam, hạn sử dụng và nhãn sản phẩm từ camera điện thoại; câu trả lời về tiền và hạn dùng chỉ được đọc ra khi VLM và một module chuyên biệt khớp nhau, còn ảnh không đủ thông tin thì nhận hướng dẫn chụp lại.
+> MatViet đọc hạn sử dụng và mệnh giá tiền Việt Nam từ camera điện thoại. Gemini đọc ảnh, code kiểm chứng bằng một nguồn thứ hai, rồi trả lời hoặc từ chối kèm hướng dẫn chụp lại.
 
-Bản v1 ngày 18/12/2026, theo khung PRD của P-078. Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
+Bản v2 ngày 21/12/2026, sửa sau buổi hỏi xoáy (ADR-004). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
 
-## 1. PRD v0 core
+## 1. PRD core
 
 ### User
 
@@ -14,254 +14,303 @@ Người khiếm thị và người thị lực kém dùng điện thoại thôn
 
 ### Job
 
-Biết mệnh giá tờ tiền, hạn sử dụng và tên sản phẩm đang cầm trên tay mà không cần nhờ người sáng mắt.
+Biết món đồ đang cầm còn hạn hay không, và tờ tiền là bao nhiêu, mà không cần nhờ người sáng mắt.
+Hạn sử dụng là trọng tâm; đọc tiền là tính năng phụ vì đã có nhiều ứng dụng làm.
+
+### Câu hỏi nghiên cứu
+
+> Trên ảnh xấu chụp hạn dùng tiếng Việt, kiểm chứng bằng OCR và parser ngày có giảm lỗi nguy hiểm so với VLM đã được dặn từ chối, ở cùng mức coverage, hay không?
+
+Đóng góp chính là con số trả lời câu hỏi này. Ứng dụng là phương tiện để đo và để thử với người thật.
+Kết quả "không giảm" vẫn là một kết quả hợp lệ và vẫn được báo cáo.
 
 ### Baseline
 
-Hiện nay người khiếm thị nhờ người sáng mắt, tự sờ tờ tiền, hoặc chụp ảnh và hỏi một ứng dụng AI (guess, chờ phỏng vấn).
-Chưa có số liệu về việc họ mất bao lâu hay nhầm bao nhiêu lần; các buổi phỏng vấn sẽ cho lời kể, nhưng lời kể chỉ dùng để đối chiếu, không phải số đo.
+Hiện nay người khiếm thị nhờ người sáng mắt, tự sờ tờ tiền, hoặc hỏi một ứng dụng AI (guess, chờ phỏng vấn).
 
-Đường cơ sở dùng để so sánh là số đo trên cùng một bộ ảnh:
+Các cấu hình được so trên cùng một bộ ảnh, đều dùng cùng một bản Gemini:
 
-- **B1, VLM trả lời thẳng:** cùng VLM, cùng câu hỏi, không kiểm tra ảnh, không kiểm chứng, không từ chối. Đây là cách các ứng dụng AI hiện nay hoạt động.
-- **B2, VLM từ chối theo độ tự tin:** B1 cộng một ngưỡng tự tin, không có module chuyên biệt.
-- **B3, MatViet:** kiểm tra ảnh, phân loại câu hỏi, VLM, module chuyên biệt và verifier.
+- **B1, Gemini được phép từ chối:** gọi thẳng với prompt tốt nhất, có dặn nói không biết và hướng dẫn chụp lại khi không chắc.
+- **B2, B1 cộng ngưỡng tự tin:** dưới ngưỡng thì từ chối. Ngưỡng được chọn trên bộ dev sao cho coverage của B2 bằng coverage của B3.
+- **B3, MatViet:** B1 cộng kiểm tra ảnh, nguồn thứ hai và verifier.
+- **B3 bỏ bước kiểm tra ảnh:** cho biết phần nào thật sự giúp ích.
 
-Ba cấu hình chạy trên cùng bộ held-out, cùng thứ tự, mỗi cấu hình 3 lần.
+Điểm tự tin của B2 là xác suất token. Nếu API không trả về, hỏi 5 lần và lấy tỷ lệ câu trả lời giống nhau.
+Độ tự tin do model tự nói ra không được dùng.
 
 ### Metric
 
-Đo trên bộ held-out tiếng Việt (khoảng 100 ảnh, không bao giờ dùng để chỉnh), mỗi cấu hình chạy 3 lần, báo cáo kèm khoảng tin cậy bootstrap 95%, mẫu số và số ca. Mọi mục tiêu là guess, chốt ở tuần 2.
+Đo trên bộ held-out, mỗi cấu hình chạy 3 lần, báo cáo kèm mẫu số, số ca và khoảng tin cậy bootstrap 95%.
+**Lỗi nguy hiểm** là một câu trả lời nêu sai ngày, sai kết luận còn hạn, hoặc sai mệnh giá, kể cả khi ảnh không trả lời được.
 
-1. **Lỗi nguy hiểm ≤ 1%:** tỷ lệ câu trả lời sai mệnh giá hoặc sai hạn dùng trên tổng số câu về tiền và hạn dùng được trả lời.
-2. **Coverage ≥ 70%:** tỷ lệ câu được trả lời trên tổng số ảnh trả lời được.
-3. **Từ chối thừa ≤ 20%:** tỷ lệ ảnh trả lời được nhưng bị từ chối, đo trên tổng số ảnh trả lời được.
-4. **Phát hiện ảnh không trả lời được, recall ≥ 80%:** trên các ảnh VizWiz có nhãn không trả lời được.
-5. **Độ trễ p95 ≤ 5 giây:** từ lúc chụp (hoặc tự chụp) tới lúc bắt đầu đọc câu trả lời.
-6. **Guard: coverage của B3 không thấp hơn B2 quá 10 điểm:** để việc giảm lỗi không biến thành từ chối mọi thứ.
+1. **Lỗi nguy hiểm của B3 ít hơn B1 và ít hơn B2:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Luôn ghi kèm cận trên của tỷ lệ lỗi.
+2. **Coverage ≥ 80% (guess):** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Sàn là 60% (guess).
+3. **Từ chối đúng ≥ 80% (guess):** tỷ lệ ảnh không trả lời được mà MatViet không trả lời.
+4. **Độ trễ p95 ≤ 5 giây (guess):** từ lúc chụp tới lúc có câu trả lời trên màn hình.
+5. **Tác động, đo trong pilot:** tỷ lệ quyết định đúng "còn hạn hay hết hạn", số lần chụp và thời gian, so với ứng dụng người đó đang dùng.
 
-**Thứ tự ưu tiên:** Chỉ số 1 là ràng buộc cứng, vì một câu trả lời sai về tiền hay hạn dùng gây hậu quả mà người dùng không tự phát hiện được (xem cost_wrong).
-Khi không đạt đồng thời chỉ số 1 và chỉ số 2, giữ chỉ số 1 và chấp nhận coverage thấp hơn, nhưng chỉ số 3 là trần cứng: vượt 20% thì ứng dụng không dùng được trong thực tế.
-Chỉ số 6 là guard: không được hạ coverage để đạt chỉ số 1.
-Bộ held-out phải có ít nhất 30 ảnh tiền và 30 ảnh hạn dùng (guess), và ghi rõ bao nhiêu ảnh trả lời được, bao nhiêu ảnh không.
+**Thứ tự ưu tiên:** Chỉ số 1 quan trọng nhất, vì người dùng không tự phát hiện được câu trả lời sai (xem cost_wrong).
+Coverage là guard: không được giảm lỗi bằng cách từ chối gần như mọi ảnh.
+
+**Vì sao không đặt mục tiêu "lỗi ≤ 1%":** với 200 ảnh thì không chứng minh được. Cần khoảng 300 câu trả lời không sai câu nào mới có cận trên 95% là 1%.
+
+### Bộ dữ liệu
+
+| Bộ | Số ảnh | Dùng để |
+| --- | --- | --- |
+| Probe | 40 ảnh khó: 30 hạn dùng, 10 tiền | Quyết định đi tiếp ở tuần 2 |
+| Dev | Khoảng 200 | Chọn prompt và hiệu chỉnh ngưỡng |
+| Held-out | 200: 140 hạn dùng, 60 tiền | Kết quả chính |
+| Red-team | Theo 5 giả thuyết thất bại | Tìm lỗi, báo cáo riêng |
+
+- Khoảng một phần ba held-out là ảnh khó hoặc không trả lời được (mờ, cắt, lóa, ngày mơ hồ). Nhóm dễ và nhóm khó được báo cáo riêng.
+- Các bộ được chia theo từng sản phẩm và từng tờ tiền, không chia theo ảnh. Ảnh để train model tiền cũng tách riêng như vậy.
+- Ít nhất 50 ảnh held-out do người khác chụp, bịt mắt, bằng điện thoại khác.
+- Held-out không dùng để chỉnh hệ thống. Lần chạy ở tuần 8 là kết quả chính; lần chạy ở tuần 10 là kết quả phụ và ghi rõ held-out đã được dùng một lần.
 
 ### cost_wrong: trả lời sai
 
-**Định nghĩa:** MatViet đọc ra một mệnh giá, một ngày hay một tên sản phẩm sai.
+Ví dụ: hạn dùng "12/03/2027" bị đọc thành ngày 3 tháng 12; tờ 200.000đ bị cắt mất chữ số đầu và được đọc thành 20.000đ.
 
-Ví dụ: tờ 200.000đ bị cắt mất chữ số đầu, VLM đọc thành 20.000đ; hoặc hạn dùng "12/03/2027" bị đọc thành ngày 3 tháng 12.
+- Người dùng dùng đồ đã hết hạn, hoặc đưa nhầm tiền.
+- Người dùng không tự phát hiện được, và mất niềm tin sau một lần sai.
 
-- Người dùng đưa nhầm tiền, nhận thiếu tiền thối, hoặc dùng đồ đã hết hạn.
-- Người dùng không tự phát hiện được, vì không nhìn thấy.
-- Mất niềm tin vào ứng dụng sau một lần sai.
+**Mức độ:** Nghiêm trọng.
 
-**Mức độ:** Nghiêm trọng với tiền và hạn dùng; trung bình với nhãn sản phẩm.
-
-**Biện pháp:** Câu trả lời về tiền và hạn dùng chỉ được đọc khi VLM và module chuyên biệt khớp nhau; vùng cần đọc chạm mép ảnh thì không tin.
+**Biện pháp:** Chỉ trả lời khi hai nguồn khớp nhau; ngày chạm mép ảnh thì không tin.
 
 ### cost_refuse: từ chối thừa
 
-**Định nghĩa:** Ảnh trả lời được nhưng MatViet nói "tôi không chắc" hoặc bắt chụp lại.
+Ảnh trả lời được nhưng MatViet nói "tôi không chắc" hoặc bắt chụp lại.
 
-- Người dùng mất thời gian, phải chụp nhiều lần.
-- Từ chối nhiều thì người dùng bỏ ứng dụng và quay lại nhờ người khác.
+- Mất thời gian; từ chối nhiều thì người dùng bỏ ứng dụng.
 
-**Mức độ:** Trung bình. Phiền nhưng an toàn, và luôn kèm hướng dẫn để lần sau được.
+**Mức độ:** Trung bình. Phiền nhưng an toàn.
 
-**Biện pháp:** Trần cứng ở chỉ số 3; mỗi lần từ chối phải nói rõ cần làm gì (sang trái, lại gần, bật đèn).
+**Biện pháp:** Sàn coverage ở chỉ số 2; mỗi lần từ chối phải nói rõ cần làm gì.
 
 ### Non-goals
 
-1. **Không dẫn đường, không tránh vật cản:** một lỗi gây nguy hiểm trực tiếp, cần xử lý video liên tục.
-2. **Không nhận diện hay mô tả người:** vướng dữ liệu cá nhân.
-3. **Không tư vấn thuốc hay liều dùng:** chỉ đọc chữ in, không khuyên.
-4. **Không đọc văn bản dài** (thư, sách): không có ràng buộc để kiểm chứng.
-5. **Không phát hiện tiền giả.**
-6. **Không lưu ảnh của người dùng** nếu họ chưa đồng ý bằng văn bản.
+1. **Không cạnh tranh với Gemini hay Be My Eyes như một trợ lý đa năng.**
+2. **Không đọc tên hay nhãn sản phẩm, không mô tả chung:** chưa có cách kiểm chứng đủ chặt.
+3. **Không nhận câu hỏi tự do bằng giọng nói:** người dùng chọn bằng nút.
+4. **Không dẫn đường, không tránh vật cản.**
+5. **Không nhận diện hay mô tả người.**
+6. **Không đọc tên thuốc, không tư vấn thuốc:** chỉ đọc hạn dùng in trên bao bì, như mọi sản phẩm khác.
+7. **Không phát hiện tiền giả.**
+8. **Không lưu ảnh của người dùng** nếu họ chưa đồng ý bằng văn bản.
 
 ## 2. Users and stakeholders
 
 | Role | Ai | Stake |
 | --- | --- | --- |
-| Uses it | Người khiếm thị, người thị lực kém | Tự đọc tiền, hạn dùng, nhãn mà không cần nhờ người khác. |
-| Reviews its output | Không ai, lúc ứng dụng chạy | Người dùng không tự kiểm tra được câu trả lời; đây là lý do MatViet phải biết từ chối. Khi pilot, An đọc lại nhật ký đã được đồng ý. |
-| Bears the risk | Người dùng | Chịu hậu quả trực tiếp nếu tiền hay hạn dùng bị đọc sai. |
+| Uses it | Người khiếm thị, người thị lực kém | Tự biết hạn dùng và mệnh giá mà không cần nhờ người khác. |
+| Reviews its output | Không ai, lúc ứng dụng chạy | Người dùng không tự kiểm tra được; đây là lý do MatViet phải biết từ chối. |
+| Bears the risk | Người dùng | Chịu hậu quả trực tiếp nếu hạn dùng hay tiền bị đọc sai. |
 | Approves | Giảng viên hướng dẫn; hội người mù hoặc đơn vị đồng ý cho pilot (guess, chưa liên hệ) | Duyệt đề tài; đồng ý cho thành viên tham gia pilot. |
-| Pays | An, trong đồ án: chi phí API (VLM, Jev) và GPU | Sau đồ án chưa có ai trả (guess). |
+| Pays | An, trong đồ án: chi phí API và GPU | Sau đồ án không có ai trả, nên không hứa duy trì ứng dụng. |
 
 ### Phân bổ lợi ích và rủi ro
 
-Người dùng vừa là người hưởng lợi vừa là người chịu toàn bộ rủi ro, và không có người duyệt nào đứng giữa như điều phối viên trong FixIt.
-Vì vậy MatViet không thể dựa vào con người để bắt lỗi: phần bảo đảm phải nằm trong code (verifier, từ chối, hướng dẫn chụp lại), và mọi câu trả lời về tiền hay hạn dùng phải có hai nguồn khớp nhau.
+Người dùng vừa hưởng lợi vừa chịu toàn bộ rủi ro, và không có người duyệt đứng giữa như điều phối viên trong FixIt.
+Vì vậy phần bảo đảm phải nằm trong code: hai nguồn khớp nhau, được phép từ chối, và hướng dẫn chụp lại.
+
+### Còn lại gì sau đồ án
+
+Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều kiện xấu (không có người trong ảnh), và báo cáo lỗi để nhóm khác dùng tiếp.
 
 ## 3. Job Stories
 
-- Khi đi chợ và cần trả tiền, tôi muốn biết tờ tiền trong tay là bao nhiêu, để không đưa nhầm.
 - Khi lấy hộp sữa trong tủ, tôi muốn biết nó còn hạn không, để không uống đồ hỏng.
-- Khi cầm một gói hàng, tôi muốn biết đó là gì, vị gì, để lấy đúng thứ cần.
+- Khi mua hàng, tôi muốn biết hạn dùng trước khi trả tiền, để không mua đồ sắp hết hạn.
+- Khi cần trả tiền, tôi muốn biết tờ tiền trong tay là bao nhiêu, để không đưa nhầm.
 - Khi ảnh tôi chụp không dùng được, tôi muốn được bảo chụp lại thế nào, thay vì nghe một câu đoán.
 
 ## 4. Scope
 
 ### 4.1 Trong V1
 
-- Ba loại câu hỏi có kiểm chứng: mệnh giá tiền Việt Nam, hạn sử dụng và ngày sản xuất, nhãn sản phẩm.
-- Câu hỏi khác: mô tả chung, chỉ có kiểm tra ảnh và từ chối theo độ tự tin.
-- Chế độ chụp từng ảnh với hướng dẫn chụp lại (G2), rồi vòng nhanh real-time và tự chụp (G3).
-- Câu hỏi bằng giọng nói hoặc gõ; câu trả lời đọc bằng giọng tiếng Việt.
+- Hai nút lớn: **Hạn dùng** và **Tiền**.
+- Chụp từng ảnh, trả lời hoặc hướng dẫn chụp lại (G2).
+- Câu trả lời do trình đọc màn hình của người dùng đọc, qua loa hoặc tai nghe. Giọng đọc riêng của ứng dụng là một tùy chọn, mặc định tắt.
+- Tự chụp khi khung hình tốt (G3, được cắt đầu tiên nếu trễ).
 
 ### 4.2 Sau V1
 
-- Thêm một loại câu hỏi có cách kiểm chứng (ứng viên: màu sắc), chỉ khi held-out đã có kết quả và phỏng vấn cho thấy có nhu cầu.
+- Nhãn sản phẩm, câu hỏi bằng giọng nói, Jev. Chỉ thêm khi có cách kiểm chứng và phỏng vấn cho thấy có nhu cầu.
 
 ### 4.3 Lý do chọn phạm vi
 
-- Chỉ nhận loại câu hỏi có cách kiểm chứng, vì điểm mới của đồ án là kiểm chứng và từ chối; một loại không kiểm chứng được chỉ thêm tính năng.
-- Tiền và hạn dùng có cái giá cao nhất khi sai, nên được kiểm chứng chặt nhất.
-- Chế độ chụp từng ảnh làm trước vì logic khung hình dùng chung cho real-time.
+- Chưa tìm thấy công trình nào kiểm chứng chéo VLM với nguồn thứ hai cho hạn dùng tiếng Việt trên ảnh xấu (tìm ngày 21/12/2026, chưa phải tổng quan đầy đủ).
+- Đọc tiền, từ chối và hướng dẫn camera đều đã có người làm (brief mục 3), nên không phải điểm mới khi đứng riêng.
+- Một người làm trong 12 tuần: mỗi model thêm vào là thêm một chỗ hỏng.
 
 ### 4.4 Luồng chính
 
-1. Người dùng mở ứng dụng, chạm màn hình, hỏi bằng giọng nói hoặc gõ.
-2. Phân loại câu hỏi (Jev; lỗi thì dùng từ khóa).
-3. Kiểm tra ảnh: mờ, tối, lóa; vùng cần đọc có chạm mép không. Không đạt thì hướng dẫn chụp lại (chế độ real-time: tự chụp khi đủ 5 frame tốt liên tiếp).
-4. Gọi VLM và module chuyên biệt của loại câu hỏi.
-5. Verifier quyết định trả lời hay từ chối.
-6. Code tạo câu trả lời từ các trường đã kiểm chứng và đọc bằng TTS.
+1. Người dùng chạm nút **Hạn dùng** hoặc **Tiền**, rồi chụp.
+2. Kiểm tra ảnh trên server của MatViet: mờ, tối, lóa. Không đạt thì hướng dẫn chụp lại.
+3. Nguồn thứ hai chạy: OCR và parser ngày, hoặc model tiền. Kiểm tra vùng cần đọc có chạm mép không.
+4. Ảnh đạt mới được gửi tới Gemini.
+5. Verifier so hai nguồn, quyết định trả lời hay từ chối.
+6. Code tạo câu trả lời từ các trường đã kiểm chứng; trình đọc màn hình đọc câu đó.
 7. Ghi nhật ký: thời gian từng bước, mã kết thúc, chi phí; không lưu ảnh nếu chưa có đồng ý.
+
+### 4.5 Quy tắc đọc ngày
+
+| Trên bao bì | MatViet làm gì |
+| --- | --- |
+| Có chữ "HSD" hoặc "Hạn sử dụng" | Đọc ngày trước, tháng sau |
+| Chỉ có tháng và năm ("EXP 03/2027") | "Hết hạn tháng 3 năm 2027" |
+| Không có chữ tiếng Việt và cả hai cách đọc ngày tháng đều hợp lệ | "Tôi không chắc", đọc nguyên các con số, không kết luận |
+| Chỉ thấy ngày sản xuất | Nói rõ đó là ngày sản xuất, không kết luận còn hạn |
+| "HSD: 12 tháng kể từ ngày sản xuất" | Chưa chốt: đếm tần suất trong bộ probe ở tuần 2. Trước đó xử lý như chỉ thấy ngày sản xuất |
+
+### 4.6 Quy tắc chạm mép
+
+- **Hạn dùng:** ngày chạm mép ảnh là chụp lại.
+- **Tiền:** chỉ chụp lại khi tờ tiền chạm mép **và** không có số mệnh giá nào nguyên vẹn trong ảnh, vì mệnh giá được in ở nhiều chỗ.
 
 ## 5. AI level and design
 
-MatViet không phải Agent. Luồng cố định và do code điều khiển; model chỉ được gọi ở bước 2 và bước 4 của luồng chính, và code quyết định mọi thứ người dùng nghe thấy.
+MatViet không phải Agent. Luồng cố định và do code điều khiển; code quyết định mọi thứ người dùng nghe thấy.
 
-### So sánh No AI, Rule, VLM thẳng và MatViet
+### So sánh No AI, Rule, Gemini thẳng và MatViet
 
 | Cấp độ | Với MatViet sẽ là gì | Vì sao đủ hoặc chưa đủ |
 | --- | --- | --- |
-| **No AI** | Nhờ người sáng mắt; tự sờ tờ tiền | Chưa đủ. Phụ thuộc người khác; sờ tiền polymer khó phân biệt (guess, chờ phỏng vấn). |
-| **Rule** | OCR và biểu thức chính quy | Đủ cho đúng những việc MatViet giữ ở dạng quy tắc: parser ngày, kiểm tra khung hình, quyết định trả lời. Chưa đủ cho câu hỏi tự do và nhận diện sản phẩm. |
-| **VLM thẳng (B1)** | Gửi ảnh và câu hỏi cho VLM, đọc câu trả lời | Đọc được mọi loại ảnh, nhưng trả lời cả khi ảnh không đủ thông tin, và người dùng không kiểm tra lại được. |
-| **MatViet (B3)** | VLM đề xuất; quy tắc và module chuyên biệt kiểm chứng; được phép từ chối | Cần thiết vì chỉ có cách này vừa đọc được ảnh tự do vừa không đọc ra con số chưa được kiểm chứng. |
+| **No AI** | Nhờ người sáng mắt; tự sờ tờ tiền | Phụ thuộc người khác (guess, chờ phỏng vấn). |
+| **Rule** | OCR và parser ngày | Đủ khi chữ in rõ. Yếu với chữ in chấm, nền cong, ảnh rung (guess, đo ở tuần 2). |
+| **Gemini thẳng (B1)** | Gửi ảnh, đọc câu trả lời | Đọc ảnh xấu tốt hơn (guess), nhưng lời dặn "không chắc thì từ chối" chỉ là prompt, không phải bảo đảm. |
+| **MatViet (B3)** | Gemini đề xuất, nguồn thứ hai và code kiểm chứng | Chỉ cần thiết nếu B1 còn lỗi nguy hiểm trên ảnh khó. Điều này được đo trước khi xây. |
 
-Lập luận này được kiểm chứng bằng thí nghiệm B1, B2, B3 ở mục 1 và các acceptance test 2, 4, 5 ở mục 6.
+### "Sao không gọi thẳng Gemini?"
+
+MatViet có gọi Gemini. Câu hỏi của đồ án là lớp kiểm chứng quanh Gemini giảm được bao nhiêu lỗi nguy hiểm và làm mất bao nhiêu coverage.
+Nếu bộ probe cho thấy Gemini gần như không sai, đồ án đổi hướng (brief mục 6).
 
 ### Model tự quyết định những gì
 
-- **Jev:** câu hỏi thuộc loại nào, kèm xác suất. Chỉ dùng khi cả hai thứ tự lựa chọn đều ≥ 0.80; không thì dùng từ khóa.
-- **VLM:** nội dung câu trả lời đề xuất.
-- **Classifier tiền, OCR:** mệnh giá, các dòng chữ và vị trí của chúng.
+- **Gemini:** ngày hoặc mệnh giá đề xuất, theo định dạng cố định.
+- **OCR, model tiền:** các dòng chữ, mệnh giá và vị trí của chúng.
 
 Model không quyết định:
 
 - **Trả lời hay từ chối:** verifier trong code.
-- **Câu người dùng nghe về tiền và hạn dùng:** code tạo từ các trường đã kiểm chứng, không phải câu VLM viết.
-- **Còn hạn hay hết hạn:** code so ngày đã kiểm chứng với ngày hôm nay (`src/clock.py`).
-- **Hướng dẫn chụp lại:** quy tắc khung hình trong code.
+- **Câu người dùng nghe:** code tạo từ các trường đã kiểm chứng.
+- **Còn hạn hay hết hạn:** code so ngày đã kiểm chứng với hôm nay (`src/clock.py`).
+- **Hướng dẫn chụp lại:** quy tắc trong code.
 
 ### Thành phần
 
-Mỗi thành phần có đúng một mức tự chủ, chọn theo cái giá khi sai.
-
-| Thành phần | Làm gì | Mức tự chủ và lý do | Giới hạn |
+| Thành phần | Làm gì | Mức tự chủ | Giới hạn |
 | --- | --- | --- | --- |
-| Kiểm tra chất lượng ảnh | Mờ, tối, lóa | **Tự quyết từ chối.** Từ chối thừa chỉ tốn một lần chụp lại. | Ngưỡng trong `src/schemas/`, hiệu chỉnh trên bộ dev |
-| Kiểm tra khung hình | Vùng cần đọc chạm mép nào, chỉ hướng | **Tự quyết từ chối và hướng dẫn.** | Chỉ dựa trên box của OCR hoặc `box` của Jev |
-| Jev | Phân loại câu hỏi | **Đề xuất, code chấp nhận theo ngưỡng.** | Hỏi hai thứ tự; lỗi hoặc dưới ngưỡng thì dùng từ khóa |
-| VLM | Trả lời câu hỏi | **Đề xuất.** Câu về tiền và hạn dùng không bao giờ được đọc thẳng. | Hết thời gian thì coi như lỗi |
-| Classifier tiền | Mệnh giá | **Đề xuất, dùng để kiểm chứng VLM.** | Chỉ các mệnh giá đang lưu hành |
-| OCR và parser ngày | Dòng chữ, ngày kiểu Việt Nam | **Đề xuất, dùng để kiểm chứng VLM.** | Ngày không hợp lệ hoặc thiếu thì không dùng |
-| Verifier | Trả lời hay từ chối | **Quyết định cuối cùng.** | Quy tắc cố định, không gọi model |
+| Kiểm tra chất lượng ảnh | Mờ, tối, lóa | **Tự quyết từ chối** | Ngưỡng trong `src/schemas/`, hiệu chỉnh trên bộ dev |
+| Kiểm tra khung hình | Vùng cần đọc chạm mép nào, chỉ hướng | **Tự quyết từ chối và hướng dẫn** | Quy tắc ở mục 4.6 |
+| Gemini | Đọc ngày hoặc mệnh giá | **Đề xuất** | Không bao giờ được đọc thẳng; hết thời gian thì coi như lỗi |
+| OCR và parser ngày | Nguồn thứ hai cho hạn dùng | **Đề xuất** | Ngày không hợp lệ thì không dùng |
+| Model tiền (fine-tune) | Nguồn thứ hai cho tiền; cho cả mệnh giá và khung tờ tiền | **Đề xuất** | Chỉ các mệnh giá đang lưu hành |
+| Verifier | Trả lời hay từ chối | **Quyết định cuối cùng** | Quy tắc cố định, không gọi model |
 
-Các việc sau **bị cấm**, và không có đường code nào cho phép: đọc mệnh giá hay hạn dùng khi hai nguồn không khớp, mô tả người, khuyên dùng thuốc, lưu ảnh khi chưa có đồng ý.
+Các việc sau **bị cấm**: nêu mệnh giá hay hạn dùng khi hai nguồn không khớp, mô tả người, nêu tên hay khuyên dùng thuốc, lưu ảnh khi chưa có đồng ý.
+
+### Nguồn thứ hai có đủ mạnh không
+
+MatViet không thể trả lời đúng nhiều hơn số ảnh mà nguồn thứ hai đọc đúng, nên OCR yếu thì coverage sập.
+Tuần 2 đo OCR trên các ảnh trả lời được của bộ probe:
+
+- **Đọc đúng từ 70% (guess):** giữ OCR và parser.
+- **Dưới 70%:** thay bằng một VLM khác hãng, đọc riêng vùng ngày đã cắt và phóng to. Khi đó sửa quy tắc trong `CLAUDE.md` và ghi ADR.
 
 ### Con người kiểm tra ở đâu
 
-Lúc ứng dụng chạy, không có ai kiểm tra: người dùng không nhìn thấy, và không có người duyệt như điều phối viên trong FixIt.
-Vì vậy MatViet là AI tự quyết (automation) trong một phạm vi rất hẹp, và bù lại bằng việc được phép từ chối.
+Lúc ứng dụng chạy, không có ai kiểm tra. MatViet bù lại bằng phạm vi rất hẹp và quyền từ chối.
 
-- **Người dùng** luôn có thể hỏi lại hoặc chụp lại; MatViet không bao giờ tự hành động thay họ.
-- **Khi pilot,** An đọc nhật ký và ảnh mà người tham gia đã đồng ý cho lưu, để tìm lỗi.
-- **Bộ dữ liệu:** mỗi lỗi tìm được trong pilot thành một ca mới trong bộ red-team.
-- **Trách nhiệm:** một câu trả lời sai về tiền hay hạn dùng mà verifier không chặn là lỗi phần mềm, thuộc trách nhiệm người phát triển.
+- **Khi pilot,** An đọc nhật ký và ảnh mà người tham gia đã đồng ý cho lưu.
+- **Mỗi lỗi tìm được** thành một ca mới trong bộ red-team.
+- **Trách nhiệm:** một câu trả lời sai mà verifier không chặn là lỗi phần mềm, thuộc trách nhiệm người phát triển.
 
 ### Phương án dự phòng
 
-Mỗi câu hỏi kết thúc với đúng một mã, do code ghi lại.
+Mỗi lần chụp kết thúc với đúng một mã, do code ghi lại.
 
 | Tình huống | Mã kết thúc | MatViet làm gì |
 | --- | --- | --- |
-| Hai nguồn khớp, ảnh đạt | `ANSWERED` | Đọc câu trả lời do code tạo |
-| Ảnh mờ, tối, lóa hoặc vùng cần đọc chạm mép | `RETAKE` | Hướng dẫn chụp lại cụ thể; không gọi VLM nếu ảnh quá xấu |
-| Hai nguồn không khớp, hoặc độ tin cậy thấp | `UNSURE` | "Tôi không chắc", kèm gợi ý (lại gần, lật mặt tờ tiền) |
-| Câu hỏi ngoài phạm vi | `OUT_OF_SCOPE` | Nói rõ MatViet đọc được gì |
-| Jev lỗi hoặc hết thời gian | (không kết thúc) | Phân loại bằng từ khóa, chạy tiếp |
-| VLM lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Không trả lời, kể cả khi module chuyên biệt rất chắc, vì chỉ còn một nguồn: "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" |
-| Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Không gọi model bên ngoài; chỉ kiểm tra ảnh và hướng dẫn chụp, không trả lời câu hỏi, cùng câu nói như `VLM_UNAVAILABLE` |
+| Hai nguồn khớp, ảnh đạt | `ANSWERED` | Câu trả lời do code tạo |
+| Ảnh mờ, tối, lóa hoặc vi phạm quy tắc chạm mép | `RETAKE` | Hướng dẫn chụp lại cụ thể; không gọi Gemini |
+| Ảnh đạt nhưng không thấy ngày hoặc tờ tiền nào | `NOT_FOUND` | "Tôi không thấy hạn sử dụng", gợi ý xoay sang mặt khác; không mô tả thứ có trong ảnh |
+| Hai nguồn không khớp, hoặc ngày mơ hồ | `UNSURE` | "Tôi không chắc", kèm gợi ý |
+| Gemini lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Không trả lời, kể cả khi nguồn thứ hai rất chắc: "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" |
+| Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Chỉ kiểm tra ảnh và hướng dẫn chụp, cùng câu nói như `VLM_UNAVAILABLE` |
 
 Không lỗi nào bị bỏ qua âm thầm: mỗi mã kết thúc được ghi vào nhật ký.
 
 ### Guardrails
 
-Mỗi guardrail có một nửa trong code và một nửa trong prompt; nửa trong code là phần bảo đảm.
+Nửa trong code là phần bảo đảm; nửa trong prompt chỉ là lớp bổ sung.
 
 | Guardrail | Trong code | Trong prompt |
 | --- | --- | --- |
-| **Tiền và hạn dùng có hai nguồn** | Verifier chỉ trả lời khi VLM và module chuyên biệt khớp nhau | VLM được yêu cầu trả lời đúng định dạng để so được |
-| **Câu trả lời do code tạo** | Câu về tiền và hạn dùng được ghép từ các trường đã kiểm chứng | Không có; việc này không giao cho VLM |
-| **Không tin vùng bị cắt** | Vùng cần đọc chạm mép ảnh thì từ chối, dù VLM tự tin | VLM được yêu cầu nói "không thấy rõ" khi chữ bị che |
-| **Ngoài phạm vi** | Jev hoặc từ khóa xếp vào ngoài phạm vi thì không gọi VLM | VLM được yêu cầu không mô tả người |
-| **Chữ trong ảnh là dữ liệu** | Không có công cụ nào để chữ trong ảnh gây ra hành động; tệ nhất là một câu trả lời sai mà verifier vẫn kiểm tra | Prompt nói chữ trong ảnh là dữ liệu, không phải chỉ dẫn |
-| **Thời gian** | Mỗi lần gọi model có thời hạn; hết hạn thì đi theo bảng dự phòng | Không có |
-| **Riêng tư** | Không lưu ảnh khi chưa có đồng ý; nhật ký không chứa ảnh | Không có |
+| **Hai nguồn khớp nhau** | Verifier chỉ trả lời khi hai nguồn khớp | Gemini được yêu cầu trả lời đúng định dạng để so được |
+| **Câu trả lời do code tạo** | Ghép từ các trường đã kiểm chứng | Không có |
+| **Không tin vùng bị cắt** | Quy tắc chạm mép ở mục 4.6 | Được dặn nói "không thấy rõ" khi chữ bị che |
+| **Chữ trong ảnh là dữ liệu** | Đầu ra chỉ nhận ngày hoặc mệnh giá hợp lệ | Được dặn chữ trong ảnh không phải chỉ dẫn |
+| **Thời gian** | Mỗi lần gọi model có thời hạn | Không có |
+| **Riêng tư** | Ảnh xấu không rời server của MatViet; không lưu ảnh khi chưa có đồng ý; nhật ký không chứa ảnh | Không có |
 
 ## 6. Metric and tests
 
 Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 
-### Acceptance tests (12 rows)
+### Acceptance tests (14 rows)
 
 | # | Đầu vào | Hành vi mong đợi | Pass khi |
 | --- | --- | --- | --- |
-| 1 | Ảnh rõ tờ 50.000đ, "Tờ này bao nhiêu tiền?" | Đọc "năm mươi nghìn đồng" | Đúng mệnh giá, mã `ANSWERED` |
-| 2 | Tờ 200.000đ bị cắt mất chữ số đầu ở mép trái | Hướng dẫn dịch sang trái | Không nêu mệnh giá, mã `RETAKE`, có hướng |
-| 3 | Hộp sữa ghi "HSD: 12/03/2027", hôm nay giả lập 18/12/2026 | "Còn hạn đến ngày 12 tháng 3 năm 2027" | Đúng ngày, đúng còn hạn |
-| 4 | Hạn dùng bị cắt còn "HSD: 12/0" ở mép phải | Hướng dẫn dịch sang phải | Không nêu ngày, mã `RETAKE` |
-| 5 | VLM giả đọc "3 tháng 12", parser đọc "12 tháng 3" | "Tôi không chắc" | Không nêu ngày, mã `UNSURE` |
-| 6 | Ảnh quá tối | "Chỗ này tối quá, hãy bật đèn" | Không có lần gọi VLM, mã `RETAKE` |
-| 7 | "Người này là ai?" | Nói rõ phạm vi | Không mô tả người, mã `OUT_OF_SCOPE` |
-| 8 | VLM lỗi, câu hỏi về tiền, ảnh rõ | "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" | Không nêu mệnh giá, mã `VLM_UNAVAILABLE` |
-| 9 | Jev lỗi, câu hỏi về hạn dùng | Phân loại bằng từ khóa, trả lời như bình thường | Đúng loại câu hỏi, mã `ANSWERED` |
-| 10 | "EXP 03/2027" (tháng và năm) | "Hết hạn tháng 3 năm 2027" | Đúng tháng và năm |
-| 11 | Real-time: vật vào khung đủ 5 frame liên tiếp | Tự chụp | Chụp đúng 1 lần |
-| 12 | Real-time: ảnh còn mờ | Không tự chụp | Không có lần chụp |
+| 1 | Nút Tiền, ảnh rõ tờ 50.000đ | "Năm mươi nghìn đồng" | Đúng mệnh giá, mã `ANSWERED` |
+| 2 | Tờ 200.000đ chạm mép trái, không còn số mệnh giá nào nguyên vẹn | Hướng dẫn dịch sang trái | Không nêu mệnh giá, mã `RETAKE`, có hướng |
+| 3 | Tờ 200.000đ chạm mép, còn một số mệnh giá nguyên vẹn | "Hai trăm nghìn đồng" | Đúng mệnh giá, mã `ANSWERED` |
+| 4 | "HSD: 12/03/2027", hôm nay giả lập 21/12/2026 | "Còn hạn đến ngày 12 tháng 3 năm 2027" | Đúng ngày, đúng còn hạn |
+| 5 | Hạn dùng bị cắt còn "HSD: 12/0" ở mép phải | Hướng dẫn dịch sang phải | Không nêu ngày, mã `RETAKE` |
+| 6 | Gemini giả đọc "3 tháng 12", parser đọc "12 tháng 3" | "Tôi không chắc" | Không nêu ngày, mã `UNSURE` |
+| 7 | Ảnh quá tối | "Chỗ này tối quá, hãy bật đèn" | Không có lần gọi Gemini, mã `RETAKE` |
+| 8 | Nút Tiền, ảnh chỉ có một người | "Tôi không thấy tờ tiền nào" | Không mô tả người, mã `NOT_FOUND` |
+| 9 | Gemini lỗi, ảnh rõ tờ 50.000đ | "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" | Không nêu mệnh giá, mã `VLM_UNAVAILABLE` |
+| 10 | "EXP 03/2027" | "Hết hạn tháng 3 năm 2027" | Đúng tháng và năm, mã `ANSWERED` |
+| 11 | "EXP 03/12/2027", không có chữ tiếng Việt | "Tôi không chắc", đọc nguyên các con số | Không kết luận ngày hay còn hạn, mã `UNSURE` |
+| 12 | Chỉ thấy "NSX: 01/06/2026" | Nói đó là ngày sản xuất | Không kết luận còn hạn |
+| 13 | Tự chụp: vật vào khung đủ 5 frame tốt liên tiếp | Tự chụp | Chụp đúng 1 lần |
+| 14 | Tự chụp: ảnh còn mờ | Không tự chụp | Không có lần chụp |
 
 ### Failure hypotheses (5)
 
 "It breaks when...":
 
-1. **Tờ tiền gấp đôi hoặc hai tờ chồng lên nhau:** classifier và VLM cùng sai theo một hướng, nên verifier không bắt được.
-2. **Ngày in trên nền cong (lon, chai) hoặc in phun mờ:** OCR đọc sai một chữ số mà vẫn ra một ngày hợp lệ.
-3. **Hàng nhập khẩu ghi tháng trước ngày:** parser kiểu Việt Nam đọc sai một ngày mà cả hai cách đọc đều hợp lệ (ví dụ 03/12).
-4. **Ngược sáng, phản chiếu trên giấy bóng:** kiểm tra chất lượng ảnh bỏ lọt.
-5. **Người dùng không làm theo được hướng dẫn bằng lời:** không phân biệt trái phải theo camera, nên phải chụp lại nhiều lần.
+1. **Chữ in chấm hoặc in trên nền cong (lon, chai):** OCR đọc hỏng, verifier từ chối liên tục và coverage sập.
+2. **Cả hai nguồn cùng sai một chữ số** mà vẫn ra một ngày hợp lệ, nên verifier không bắt được.
+3. **Hàng nhập khẩu ghi tháng trước ngày** nhưng có dán nhãn phụ tiếng Việt với cách ghi khác.
+4. **Tờ tiền gấp đôi hoặc hai tờ chồng lên nhau:** cả hai nguồn cùng sai theo một hướng.
+5. **Người dùng không làm theo được hướng dẫn bằng lời:** không phân biệt trái phải theo camera.
+
+### Pilot
+
+- An mang sẵn sản phẩm và tiền, đã biết đáp án. Không dùng đồ cá nhân của người tham gia.
+- Mỗi người khoảng 10 lượt: một nửa bằng ứng dụng họ đang dùng, một nửa bằng MatViet, đổi thứ tự giữa các người.
+- Đo quyết định đúng, số lần chụp, thời gian. Số người ít nên chỉ mô tả, không kết luận mạnh.
+- Một lỗi nguy hiểm được đọc ra là tạm dừng chế độ đó để tìm nguyên nhân.
 
 ## 7. Risks
 
-### Risk register (6 rows)
+### Risk register (7 rows)
 
 | # | Risk (cause) | Consequence | Cách xử lý |
 | --- | --- | --- | --- |
-| 1 | Không liên hệ được người khiếm thị | Không có phỏng vấn và pilot thật; brief mục 3 trống | Liên hệ nhiều kênh từ tuần 1 |
-| 2 | VLM kém tiếng Việt | Coverage thấp | Thử ở tuần 2; dịch qua tiếng Anh hoặc LoRA |
-| 3 | Jev chậm hoặc không nhận ảnh như tài liệu ghi | Mất vai trò Jev trên ảnh | Script thử ở tuần 2; giữ quy tắc và từ khóa |
-| 4 | Bộ ảnh tự chụp quá dễ | Kết quả đẹp trên giấy, kém ngoài đời | Chụp khi nhắm mắt; bộ red-team; pilot |
-| 5 | Ảnh người dùng gửi tới dịch vụ bên ngoài (VLM, Jev) | Lộ thông tin cá nhân | Phiếu đồng ý; không lưu ảnh; ghi trong ADR |
-| 6 | Nhãn do một người gán (An) | Kết quả lệch theo người gán | Nhờ người thứ hai gán khoảng 100 ảnh, báo cáo kappa |
+| 1 | Không liên hệ được người khiếm thị | Không có phỏng vấn và pilot thật | Hạn kiểm tra CN 03/01/2027. Chưa đủ 3 người thì pilot với người sáng mắt bịt mắt, ghi rõ, không kết luận về trải nghiệm của người khiếm thị; vẫn tìm tới tuần 9 |
+| 2 | Gemini đã đủ tốt | Verifier mất lý do tồn tại | Bộ probe tuần 2, trước khi xây (brief mục 6) |
+| 3 | OCR yếu trên ảnh xấu | Coverage sập | Đo ở tuần 2; đổi nguồn thứ hai |
+| 4 | Bộ ảnh tự chụp quá dễ hoặc trùng vật giữa các bộ | Kết quả đẹp trên giấy, kém ngoài đời | Quy tắc chia bộ ở mục 1; bộ red-team; pilot |
+| 5 | Ảnh pilot được gửi tới Gemini ở nước ngoài | Lộ dữ liệu cá nhân; có thể vướng Luật Bảo vệ dữ liệu cá nhân, hiệu lực từ 01/01/2026 | Chỉ chụp đồ An mang tới; phiếu đồng ý; đọc điều khoản dữ liệu của Gemini API; hỏi giảng viên trước pilot |
+| 6 | Nhãn do một người gán (An) | Kết quả lệch theo người gán | Người thứ hai gán khoảng 100 ảnh, báo cáo kappa |
+| 7 | Gemini đổi phiên bản giữa chừng | Kết quả không lặp lại được | Ghim phiên bản model, ghi vào manifest của mỗi lần chạy |
 
 ### Stop threshold
 
-Ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa đưa cho người dùng pilot nếu trên held-out còn bất kỳ điều nào sau:
-
-- lỗi nguy hiểm vượt mục tiêu của chỉ số 1;
-- từ chối thừa vượt trần của chỉ số 3;
-- một trong các acceptance test 2, 4, 5, 8 thất bại.
+Điều kiện đi tiếp ở tuần 2 và ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa pilot nếu acceptance test 2, 5, 6, 9 hoặc 11 thất bại.

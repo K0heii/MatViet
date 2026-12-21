@@ -46,9 +46,31 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 - (-) "Mắt Việt" is also the name of an eyewear retail chain in Vietnam (guess, not checked); revisit the product name before any public launch.
 
+### [ADR-004] Scope v2: a checking layer around Gemini for expiry dates, banknotes second (21/12/2026)
+
+**Context**: Reading banknotes, abstaining and camera guidance already exist elsewhere (`docs/brief.md` section 3), and a small VLM as the baseline would be a weak opponent (`docs/research/gemini-evaluation.md`).
+
+**Options**: keep the v1 scope (three question types, Jev, a small VLM); an evaluation of existing apps only; a checking layer around Gemini for two high-stakes tasks.
+
+**Decision**: the checking layer. Gemini is the VLM in B1, B2 and B3; expiry dates lead, banknotes come second; two buttons replace free questions. Product labels, voice questions, Jev and VizWiz leave V1. The go or no-go decision is due 03/01/2027 (`docs/brief.md` section 6). This replaces the VizWiz part of ADR-001.
+
+**Consequences**:
+
+- (+) Answers "why not just call Gemini?" with a measurement, and drops two components.
+- (+) The "at most 1% errors" target, which 200 photos cannot prove, becomes a paired comparison.
+- (-) Coverage is capped by the second source; week 2 measures it and ADR-005 records the choice.
+- (-) Photos go to a foreign service, so the pilot needs consent and a check of the data terms.
+- (-) If Gemini is already nearly error-free on hard photos, the project changes direction.
+
 ---
 
 ## Log
+
+### 21/12/2026
+
+| Who | What | Time |
+| --- | --- | --- |
+| An | PRD, brief and plan v2 after the grilling: Gemini baseline, expiry dates first, no labels or Jev, week-2 go/no-go gate (ADR-004) | - |
 
 ### 18/12/2026
 

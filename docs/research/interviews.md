@@ -1,7 +1,7 @@
 # Phỏng vấn
 
 Những gì người thật nói về việc nhờ người khác "nhìn hộ".
-Baseline của PRD và bằng chứng trong brief chỉ được lấy từ file này.
+Baseline của PRD và phần "Từ phỏng vấn" trong brief chỉ được lấy từ file này.
 
 **Trạng thái (18/12/2026):** chưa có phỏng vấn nào. Mục tiêu: 5-8 người trước CN 03/01/2027.
 
