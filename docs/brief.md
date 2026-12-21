@@ -1,6 +1,6 @@
 # Brief - MatViet
 
-Bản v2 ngày 21/12/2026, theo khung brief của P-078, sửa sau buổi hỏi xoáy (ADR-004).
+Bản v2 ngày 21/12/2026, theo khung brief của P-078, sửa sau buổi hỏi xoáy (ADR-004) và sau đánh giá so với Gemini (ADR-005).
 Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc sửa sau các buổi phỏng vấn ở tuần 2 (`docs/research/interviews.md`).
 
 ## 1. Problem statement
@@ -9,7 +9,7 @@ Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc s�
 - **Workflow:** Khi cần biết hạn sử dụng hay mệnh giá tờ tiền, họ nhờ người sáng mắt, tự sờ (với tiền), hoặc chụp ảnh và hỏi một ứng dụng AI (guess, chờ phỏng vấn).
 - **Bottleneck:** Khó chĩa camera cho trúng khi không nhìn thấy; khi ảnh mờ hoặc lệch, AI có thể vẫn trả lời tự tin và người dùng không tự kiểm tra lại được.
 - **Impact:** Dùng đồ đã hết hạn, đưa nhầm tiền (chờ phỏng vấn: cần lời kể về lần gần nhất chuyện này xảy ra).
-- **Success metric:** Ít lỗi nguy hiểm hơn Gemini được dặn từ chối, ở cùng mức coverage; coverage ≥ 80% (guess). Chi tiết ở PRD mục 1.
+- **Success metric:** Ít lỗi nguy hiểm hơn cách từ chối đơn giản nhất quanh Gemini (B2), ở cùng mức coverage. Chi tiết ở PRD mục 1.
 - **Boundary:** Chỉ hạn sử dụng và tiền. Không đọc nhãn, không mô tả, không dẫn đường, không tư vấn thuốc (PRD non-goals).
 
 ## 2. Who first
@@ -57,7 +57,7 @@ Ngược với MatViet:
 
 ## 5. Positioning
 
-MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh Gemini cho hai việc mà trả lời sai thì nguy hiểm, hạn sử dụng và tiền Việt Nam, và đo xem lớp đó giảm được bao nhiêu lỗi so với việc chỉ dặn Gemini từ chối (chưa đo).
+MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh Gemini cho hai việc mà trả lời sai thì nguy hiểm, hạn sử dụng và tiền Việt Nam, và đo xem lớp đó có chặn lỗi tốt hơn một ngưỡng tự tin đơn giản quanh cùng bản Gemini đó không (chưa đo).
 
 **Đóng góp của đồ án:**
 
@@ -76,6 +76,11 @@ Các ngưỡng dưới đây là guess.
 - **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng.
 - **Điều kiện B, cách hiện có còn sai:** các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ thật, **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe. Nếu chưa đạt, thêm ảnh khó hơn và thử lại một lần.
 
+Số lỗi trong 40 ảnh probe còn quyết định đồ án được hứa gì:
+
+- **3-5 lỗi:** chỉ hứa kết quả mô tả và phân loại lỗi, vì held-out khó cho kết luận chắc.
+- **Từ 6 lỗi trở lên:** hứa phép so B3 với B2 như thiết kế.
+
 | Kết quả | Quyết định |
 | --- | --- |
 | Đạt cả A và B | **Go** |
@@ -87,7 +92,7 @@ Các ngưỡng dưới đây là guess.
 
 Không đưa một chế độ cho người dùng pilot nếu, trên held-out, có bất kỳ điều nào sau:
 
-- B3 không ít lỗi nguy hiểm hơn B1;
+- B3 không ít lỗi nguy hiểm hơn B2 ở cùng coverage;
 - B3 có hơn 2 lỗi nguy hiểm (guess);
 - coverage dưới 60% (guess).
 

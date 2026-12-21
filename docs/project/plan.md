@@ -32,27 +32,27 @@ Bước không ghi skill là việc phải tự làm.
 - [x] Brief và PRD v1; đánh giá so với Gemini (`docs/research/gemini-evaluation.md`).
 - [x] Hỏi xoáy PRD, sửa thành v2 (ADR-004).
 - [ ] Liên hệ hội người mù và người quen để hẹn 5-8 buổi phỏng vấn. Làm đầu tiên vì phải chờ người khác.
-- [ ] Hỏi giảng viên hạn nộp, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`.
+- [ ] Hỏi giảng viên hạn nộp, tiêu chí chấm, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`.
 - [ ] Thử các ứng dụng hiện có (Gemini, Be My AI; Cash Reader cho tiền) trên 20 món đồ thật bằng tiếng Việt, một nửa cố ý chụp xấu. Ghi mỗi lần sai tự tin vào `docs/research/`.
-- [ ] Đọc toàn văn các bài ở brief mục 3; kiểm tra giấy phép ViFoodLabel. Skill: `mattpocock-skills:research`.
+- [ ] Đọc toàn văn các bài ở brief mục 3. Skill: `mattpocock-skills:research`.
 
 **Xong khi:** có ít nhất 2 lịch phỏng vấn và bảng kết quả 20 món đồ.
 
 ### Tuần 2 (28/12 - 03/01): thử trước khi xây
 
 - [ ] Phỏng vấn, ghi vào `docs/research/interviews.md`; điền Evidence của brief và baseline của PRD.
-- [ ] Chụp bộ probe 40 ảnh khó: 30 hạn dùng, 10 tiền.
-- [ ] Đọc điều khoản dữ liệu của Gemini API trước khi gửi ảnh.
-- [ ] Script chạy probe (PR): Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Ghi lỗi nguy hiểm, độ trễ, giá, và API có trả về xác suất token không.
-- [ ] Chọn nguồn thứ hai theo PRD mục 5, ghim phiên bản Gemini, chốt cách đọc "12 tháng kể từ ngày sản xuất"; ghi ADR-005.
+- [ ] Chụp bộ probe 40 ảnh khó: 30 hạn dùng, 10 tiền, đủ các loại ở `docs/research/gemini-evaluation.md` mục 5. Ghi đáp án trước khi chạy model. Không chờ lịch phỏng vấn.
+- [ ] Chọn bản Gemini stable chưa có lịch ngừng trước ngày bảo vệ.
+- [ ] Script chạy probe (PR): Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Lưu mọi câu trả lời thô; điền bảng ở `docs/research/gemini-evaluation.md` mục 5.
+- [ ] Chọn nguồn thứ hai theo PRD mục 5, ghim phiên bản Gemini, chốt cách đọc "12 tháng kể từ ngày sản xuất"; ghi ADR-006.
 - [ ] Wireframe hai nút và luồng chụp lại. Skill: `mattpocock-skills:prototype`.
 - [ ] CN 03/01: chốt go, go có điều kiện, not yet hay no-go theo brief mục 6; gộp `develop` vào `main`.
 
-**Xong khi (G1):** có quyết định bằng văn bản kèm số đo, ADR-005, và brief có trích dẫn thật.
+**Xong khi (G1):** có quyết định bằng văn bản kèm số đo, ADR-006, và brief có trích dẫn thật.
 
 ### Tuần 3 (04/01 - 10/01): dữ liệu và B1
 
-- [ ] Viết quy ước gán nhãn, chụp và gán nhãn bộ dev khoảng 200 ảnh; manifest vào git, ảnh thì không.
+- [ ] Viết quy ước gán nhãn, chụp và gán nhãn bộ dev khoảng 200 ảnh; manifest vào git (có mã sản phẩm), ảnh thì không.
 - [ ] Bắt đầu chụp ảnh tiền để train. Dùng các tờ tiền không xuất hiện trong dev và held-out.
 - [ ] API nhận ảnh và chế độ (hạn dùng hoặc tiền), với Gemini thật và Gemini giả (PR). Skill: `mattpocock-skills:tdd`.
 - [ ] Script eval và số đo B1 trên bộ dev (PR).
@@ -63,16 +63,16 @@ Bước không ghi skill là việc phải tự làm.
 
 - [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12 của PRD, thêm ngày 31/02.
 - [ ] Nguồn thứ hai cho hạn dùng nối vào parser (PR).
-- [ ] Chụp xong ảnh tiền để train; bắt đầu chụp held-out phần hạn dùng.
+- [ ] Chụp xong ảnh tiền để train; chốt có chuyển 60 ảnh tiền của held-out thành ảnh hạn dùng không (`docs/research/gemini-evaluation.md` mục 3.2), rồi bắt đầu chụp held-out phần hạn dùng.
 
 **Xong khi:** test 4, 10, 11, 12 xanh trong CI với model giả.
 
 ### Tuần 5 (18/01 - 24/01): đọc tiền và kiểm tra ảnh
 
-- [ ] Fine-tune model tiền, báo cáo độ chính xác từng mệnh giá trên bộ dev.
+- [ ] Fine-tune model tiền, báo cáo độ chính xác từng mệnh giá trên bộ dev. Nếu trường bắt buộc tự train, train model tìm vùng ngày thay thế (PRD mục 5).
 - [ ] Kiểm tra mờ, tối, lóa (PR). Skill: `mattpocock-skills:tdd`, test 7.
 - [ ] Quy tắc chạm mép và câu chỉ hướng (PR). Skill: `mattpocock-skills:tdd`, test 2, 3 và 5.
-- [ ] Tiếp tục chụp held-out, tổng 200 ảnh, trong đó ít nhất 50 ảnh do người khác chụp. Không mở ra để chỉnh hệ thống.
+- [ ] Tiếp tục chụp held-out, tổng 200 ảnh, hai phần ba là ảnh khó, ít nhất 50 ảnh do người khác chụp. Không mở ra để chỉnh hệ thống.
 
 **Xong khi:** test 2, 3, 5, 7 xanh; có bảng nhầm lẫn giữa các mệnh giá.
 
@@ -87,16 +87,16 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 7 (01/02 - 07/02, vướng Tết): chuẩn bị eval
 
-- [ ] Hiệu chỉnh ngưỡng trên bộ dev cho B2 và B3, sao cho coverage bằng nhau (PR).
+- [ ] Hiệu chỉnh ngưỡng của B3 trên bộ dev, rồi chọn ngưỡng B2 để coverage gần B3 nhất (PR).
 - [ ] Nhờ người thứ hai gán nhãn khoảng 100 ảnh, tính kappa.
 - [ ] Khóa held-out: ghi SHA-256 vào manifest. Chụp bộ red-team theo 5 giả thuyết thất bại của PRD.
-- [ ] Viết PREREG cho B1, B2, B3 trước khi chạy. Skill: `/mattpocock-skills:grill-me` để tìm lỗ hổng trong thiết kế thí nghiệm.
+- [ ] Viết PREREG trước khi chạy: phép so chính B3 với B2 ở cùng coverage, bootstrap theo sản phẩm, cách xử lý khi coverage lệch. Skill: `/mattpocock-skills:grill-me` để tìm lỗ hổng trong thiết kế thí nghiệm.
 
 **Xong khi:** PREREG đã merge trước lần chạy held-out đầu tiên.
 
 ### Tuần 8 (08/02 - 14/02, vướng Tết): eval chính
 
-- [ ] Chạy B1, B2, B3 và B3 bỏ bước kiểm tra ảnh trên held-out, mỗi cấu hình 3 lần, kèm bootstrap CI; chạy red-team. Đây là kết quả chính.
+- [ ] Gọi Gemini 5 lần cho mỗi ảnh held-out và lưu lại, rồi tính B1, B2, B3 và B3 bỏ bước kiểm tra ảnh từ các câu đã lưu; chạy red-team. Đây là kết quả chính.
 - [ ] Vẽ đường cong risk-coverage, tách nhóm dễ và nhóm khó. Skill: `dataviz`.
 - [ ] Tự chụp khi khung hình tốt (PR). Skill: `mattpocock-skills:tdd`, test 13 và 14. Trễ thì cắt bước này đầu tiên.
 
@@ -137,12 +137,12 @@ Bước không ghi skill là việc phải tự làm.
 - [ ] Tập phản biện 2 lần. Skill: `/mattpocock-skills:grill-me`, đóng vai hội đồng.
 - [ ] README "What we submit"; công bố mã nguồn, bộ ảnh hạn dùng và báo cáo lỗi.
 
-**Xong khi:** trình bày đúng giờ và trả lời được câu "sao không gọi thẳng Gemini?" bằng số B1 và B3.
+**Xong khi:** trình bày đúng giờ và trả lời được câu "sao không gọi thẳng Gemini?" bằng số của B1, B2 và B3.
 
 ## Phần được cắt trước khi trễ
 
 1. Tự chụp (giữ chế độ chụp từng ảnh và hướng dẫn chụp lại).
 2. Pilot vòng 2.
-3. Chế độ tiền, nếu trường không bắt buộc tự train model.
+3. Chế độ tiền. Nếu trường bắt buộc tự train, phần train là model tìm vùng ngày (PRD mục 5).
 
-Không được cắt: probe tuần 2, bộ held-out phần hạn dùng, verifier, thí nghiệm B1 so với B3.
+Không được cắt: probe tuần 2, bộ held-out phần hạn dùng, verifier, phép so B3 với B2.

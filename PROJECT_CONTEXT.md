@@ -13,5 +13,6 @@ When the stage or the stack changes, update this file first.
 
 - The code is only the app shell and `/health`; no model is wired in yet.
 - Every metric target in `docs/prd.md` is a guess until the interviews and the week-2 probe of Gemini and OCR.
-- That Gemini reads bad photos better than OCR is a guess (`docs/research/gemini-evaluation.md`), and so are its data terms, token probabilities and Vietnamese Guided Vision.
-- The ViFoodLabel licence and full paper are not checked yet.
+- That Gemini reads bad photos better than OCR is a guess (`docs/research/gemini-evaluation.md`), and so is Vietnamese support in Guided Vision.
+- The full ViFoodLabel paper is not read yet; its images are CC BY-NC 4.0.
+- The power figures in `docs/research/gemini-evaluation.md` rest on guessed catch rates; replace them with probe numbers in week 2.
