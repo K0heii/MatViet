@@ -7,7 +7,7 @@ When the stage or the stack changes, update this file first.
 - **Stage:** G1 (chốt đề), week 1, conditional go; the go or no-go decision is due 03/01/2027 (`docs/brief.md` section 6). The plan and the milestones are in `docs/project/plan.md`.
 - **Read next:** `docs/prd.md` (what MatViet does and how it is measured), `docs/project/plan.md`, `WORKLOG.md` (decisions and log), `docs/research/interviews.md`.
 - **Stack** (ADR-002): Python 3.11, FastAPI, pip with `requirements.txt`, ruff, pytest, GitHub Actions.
-  Planned, not built yet (ADR-004): Gemini as the VLM, PaddleOCR and VietOCR with a date parser as the second source, a fine-tuned banknote model, a React and Vite web app with two buttons and the camera.
+  Planned, not built yet (ADR-004, ADR-006): two equal modes, expiry dates and banknotes; Gemini as the VLM; PaddleOCR and VietOCR with a date parser as the second source for dates, a fine-tuned banknote model for money; a React and Vite web app with two buttons and the camera.
 
 ## What not to trust
 
@@ -16,3 +16,4 @@ When the stage or the stack changes, update this file first.
 - That Gemini reads bad photos better than OCR is a guess (`docs/research/gemini-evaluation.md`), and so is Vietnamese support in Guided Vision.
 - The full ViFoodLabel paper is not read yet; its images are CC BY-NC 4.0.
 - The power figures in `docs/research/gemini-evaluation.md` rest on guessed catch rates; replace them with probe numbers in week 2.
+- The rules on photographing Vietnamese money (Decree 87/2023/NĐ-CP) were read in a news summary only; banknote photos are never published.
