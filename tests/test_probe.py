@@ -5,7 +5,7 @@ from PIL import Image
 
 from scripts import probe
 from src.config import Settings
-from tests.test_vlm import FakeGemini
+from tests.test_vlm import FakeGemini, reply
 
 SETTINGS = Settings(_env_file=None)
 LABEL = {
@@ -61,15 +61,15 @@ def test_run_stores_every_call_once_and_retries_only_failures(tmp_path):
     photo(tmp_path, "expiry/sua01_cat.jpg")
     rows = probe.update_manifest(tmp_path / "manifest.csv", tmp_path)
     answers = tmp_path / "answers.jsonl"
-    fake = FakeGemini(expiry(None))
-    create, calls = fake.create, iter([True, False])
+    fake = FakeGemini(reply(expiry(None)))
+    post, calls = fake.post, iter([True, False])
 
-    def flaky(**request):
+    def flaky(*args, **kwargs):
         if not next(calls, True):
             raise TimeoutError("slow")
-        return create(**request)
+        return post(*args, **kwargs)
 
-    fake.create = flaky
+    fake.post = flaky
     assert probe.run_gemini(rows, tmp_path, answers, fake, SETTINGS) == 1
     assert probe.run_gemini(rows, tmp_path, answers, fake, SETTINGS) == 0
     assert probe.run_gemini(rows, tmp_path, answers, fake, SETTINGS) == 0
@@ -81,8 +81,8 @@ def test_run_stores_every_call_once_and_retries_only_failures(tmp_path):
 def test_run_stops_when_every_call_fails(tmp_path):
     photo(tmp_path, "expiry/sua01_cat.jpg")
     rows = probe.update_manifest(tmp_path / "manifest.csv", tmp_path)
-    fake = FakeGemini("")
-    fake.create = lambda **request: 1 / 0
+    fake = FakeGemini({})
+    fake.post = lambda *args, **kwargs: 1 / 0
 
     with pytest.raises(SystemExit, match="3 failures"):
         probe.run_gemini(rows, tmp_path, tmp_path / "answers.jsonl", fake, SETTINGS)
@@ -123,7 +123,7 @@ def test_report_counts_dangerous_answers_agreement_and_ocr():
         },
     ]
     base = {"asked_model": SETTINGS.gemini_model, "thinking": SETTINGS.gemini_thinking_level, "model": "m"}
-    base |= {"latency_s": 2.0, "input_tokens": 1000, "output_tokens": 100}
+    base |= {"latency_s": 2.0, "cost_usd": 0.0022}
     said = {"a": ["2027-03-12"] * 5, "b": ["2027-03-12", None, "2027-03-12", None, None]}
     answers = [
         base | {"sha256": sha, "method": "refuse", "call": call, "text": expiry(value)}

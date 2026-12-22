@@ -1,7 +1,6 @@
-"""The one place that calls Gemini. Tests pass a fake client."""
+"""The one place that calls Gemini, through OpenRouter. Tests answer with a fake server."""
 
-from google import genai
-from google.genai import types
+import httpx
 from pydantic import BaseModel, ValidationError
 
 from src import clock
@@ -40,55 +39,67 @@ REFUSE_RULES: dict[Mode, str] = {
 }
 
 
+# One Google endpoint that keeps no prompts, and no fallback: another endpoint would change the latency we measure.
+PROVIDER = {"only": ["google-vertex"], "allow_fallbacks": False, "require_parameters": True, "zdr": True}
+
+
 class RawAnswer(BaseModel):
     """One stored call. The raw text is kept so that every score can be recomputed later."""
 
     text: str
     model: str
     latency_s: float
-    input_tokens: int
-    output_tokens: int
+    cost_usd: float
 
 
-def make_client(settings: Settings) -> genai.Client:
-    # One attempt only: a hidden retry would count as latency. The caller decides whether to ask again.
-    return genai.Client(
-        api_key=settings.gemini_api_key.get_secret_value(),
-        http_options=types.HttpOptions(
-            timeout=int(settings.gemini_timeout_s * 1000), retry_options=types.HttpRetryOptions(attempts=1)
-        ),
+def make_client(settings: Settings) -> httpx.Client:
+    # httpx never retries by itself, so no hidden retry counts as latency. The caller decides whether to ask again.
+    return httpx.Client(
+        base_url="https://openrouter.ai/api/v1",
+        headers={"Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"},
+        timeout=settings.gemini_timeout_s,
     )
 
 
-def ask(client: genai.Client, settings: Settings, photo: bytes, mode: Mode, may_refuse: bool) -> RawAnswer:
+def ask(client: httpx.Client, settings: Settings, photo: bytes, mode: Mode, may_refuse: bool) -> RawAnswer:
     """Send one JPEG and return Gemini's raw answer. `may_refuse` adds the advice to refuse when unsure."""
     rules = f"{DATA_RULE} {REFUSE_RULES[mode]}" if may_refuse else DATA_RULE
-    started = clock.monotonic()
-    interaction = client.interactions.create(
-        model=settings.gemini_model,
-        system_instruction=rules,
-        input=[
-            {"type": "text", "text": TASKS[mode]},
-            {"type": "image", "data": to_base64(photo), "mime_type": "image/jpeg"},
+    image_url = f"data:image/jpeg;base64,{to_base64(photo)}"
+    request = {
+        "model": settings.gemini_model,
+        "messages": [
+            {"role": "system", "content": rules},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": TASKS[mode]},
+                    {"type": "image_url", "image_url": {"url": image_url}},
+                ],
+            },
         ],
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": READINGS[mode].model_json_schema(),
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": mode, "strict": True, "schema": READINGS[mode].model_json_schema()},
         },
-        generation_config={"thinking_level": settings.gemini_thinking_level},
-        store=False,
-    )
+        "reasoning": {"effort": settings.gemini_thinking_level},
+        "provider": PROVIDER,
+    }
+    started = clock.monotonic()
+    response = client.post("/chat/completions", json=request)
     latency = clock.monotonic() - started
-    usage = interaction.usage
-    spent = (usage.total_tokens or 0) if usage else 0
-    read = (usage.total_input_tokens or 0) if usage else 0
+    if response.is_error:
+        raise RuntimeError(f"OpenRouter {response.status_code}: {response.text[:300]}")
+    body = response.json()
+    # A failure while Gemini is answering still arrives with status 200.
+    choice = (body.get("choices") or [{}])[0]
+    error = body.get("error") or choice.get("error")
+    if error or "message" not in choice:
+        raise RuntimeError(f"OpenRouter returned no answer: {str(error)[:300]}")
     return RawAnswer(
-        text=interaction.output_text or "",
-        model=str(interaction.model or settings.gemini_model),
+        text=choice["message"].get("content") or "",
+        model=body["model"],
         latency_s=round(latency, 3),
-        input_tokens=read,
-        output_tokens=spent - read,  # thinking tokens are billed as output
+        cost_usd=body["usage"]["cost"],
     )
 
 

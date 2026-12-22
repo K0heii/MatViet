@@ -43,9 +43,6 @@ QUOTA: dict[Mode, dict[str, int]] = {
 CALLS = 5  # answers per photo and method, for the agreement score of B2
 MAX_FAILURES = 3  # stop after this many failed calls in a row
 
-# USD per 1M tokens, paid tier, read 22/12/2026: https://aistudio.google.com/docs/pricing
-PRICES = {"gemini-helium": (1.50, 7.50)}
-
 
 def pad(image: Image.Image, share: float) -> Image.Image:
     """Add a grey border. Never crop: a crop could cut the date off."""
@@ -252,11 +249,7 @@ def gemini_line(name: str, rows: list[dict[str, str]], answers: list[dict]) -> l
     broken = sum(vlm.parse(row["mode"], answer["text"]) is None for row, answer in pairs)
     answerable = sum(row["answerable"] == "yes" for row, _ in pairs)
     latency = f"{statistics.median(a['latency_s'] for _, a in pairs):.1f} s" if pairs else "-"
-    price = PRICES.get(answers[0]["asked_model"]) if answers else None
-    cost = "-"
-    if price and pairs:
-        total = sum(a["input_tokens"] * price[0] + a["output_tokens"] * price[1] for _, a in pairs) / 1_000_000
-        cost = f"${total / len(pairs):.4f}"
+    cost = f"${statistics.mean(a['cost_usd'] for _, a in pairs):.4f}" if pairs else "-"
     return [
         name,
         f"{results['dangerous']}/{len(pairs)}",
@@ -366,8 +359,8 @@ def main() -> None:
 
     settings = get_settings()
     if args.command == "gemini":
-        if not settings.gemini_api_key.get_secret_value():
-            raise SystemExit("Put GEMINI_API_KEY in .env first.")
+        if not settings.openrouter_api_key.get_secret_value():
+            raise SystemExit("Put OPENROUTER_API_KEY in .env first.")
         failed = run_gemini(first_per_mode(rows, args.limit), PHOTOS, ANSWERS, vlm.make_client(settings), settings)
         if failed:
             raise SystemExit(f"{failed} calls failed; run again to retry them.")

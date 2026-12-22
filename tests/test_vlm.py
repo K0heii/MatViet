@@ -1,6 +1,7 @@
+import json
 from io import BytesIO
-from types import SimpleNamespace
 
+import httpx
 import pytest
 from PIL import Image
 
@@ -9,30 +10,50 @@ from src.config import Settings
 from src.photo import load_upright, to_jpeg
 from src.schemas.readings import PHOTO_MAX_SIDE
 
+SETTINGS = Settings(_env_file=None)
 
-class FakeGemini:
-    def __init__(self, text: str):
-        self.text = text
+
+def reply(text: str) -> dict:
+    return {"model": "returned", "choices": [{"message": {"content": text}}], "usage": {"cost": 0.0022}}
+
+
+class FakeGemini(httpx.Client):
+    """Answers every request with `body`, without a network."""
+
+    def __init__(self, body: dict, status: int = 200):
         self.sent: list[dict] = []
-        self.interactions = self
 
-    def create(self, **request):
-        self.sent.append(request)
-        usage = SimpleNamespace(total_tokens=130, total_input_tokens=100)
-        return SimpleNamespace(output_text=self.text, model="gemini-returned", usage=usage)
+        def handle(request: httpx.Request) -> httpx.Response:
+            self.sent.append(json.loads(request.content))
+            return httpx.Response(status, json=body)
+
+        super().__init__(base_url="https://fake.test", transport=httpx.MockTransport(handle))
 
 
-def test_ask_sends_the_refusal_advice_only_when_allowed_and_counts_thinking_as_output():
-    fake = FakeGemini("{}")
-    settings = Settings(_env_file=None)
+def test_ask_sends_the_refusal_advice_only_when_allowed():
+    fake = FakeGemini(reply("{}"))
 
-    answer = vlm.ask(fake, settings, b"jpeg", "expiry", may_refuse=True)
-    vlm.ask(fake, settings, b"jpeg", "expiry", may_refuse=False)
+    answer = vlm.ask(fake, SETTINGS, b"jpeg", "expiry", may_refuse=True)
+    vlm.ask(fake, SETTINGS, b"jpeg", "expiry", may_refuse=False)
 
-    assert (answer.model, answer.input_tokens, answer.output_tokens) == ("gemini-returned", 100, 30)
-    assert "blind" in fake.sent[0]["system_instruction"]
-    assert "blind" not in fake.sent[1]["system_instruction"]
-    assert all(request["store"] is False for request in fake.sent)
+    assert (answer.text, answer.model, answer.cost_usd) == ("{}", "returned", 0.0022)
+    assert "blind" in fake.sent[0]["messages"][0]["content"]
+    assert "blind" not in fake.sent[1]["messages"][0]["content"]
+    assert all(request["provider"]["zdr"] is True for request in fake.sent)
+
+
+@pytest.mark.parametrize(
+    ("body", "status"),
+    [
+        ({"error": {"code": 402, "message": "no credits"}}, 402),
+        ({"error": {"code": 502, "message": "model down"}}, 200),
+        ({"model": "m", "choices": [{"message": {"content": "{"}, "error": {"message": "cut"}}]}, 200),
+        ({"model": "m", "choices": []}, 200),
+    ],
+)
+def test_a_failed_call_is_never_taken_for_an_answer(body, status):
+    with pytest.raises(RuntimeError, match="OpenRouter"):
+        vlm.ask(FakeGemini(body, status), SETTINGS, b"jpeg", "expiry", may_refuse=True)
 
 
 @pytest.mark.parametrize(
