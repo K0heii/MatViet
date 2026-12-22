@@ -62,11 +62,11 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 4 (11/01 - 17/01): đọc hạn dùng
 
-- [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12 của PRD, thêm ngày 31/02.
+- [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12, 20 của PRD, thêm ngày 31/02.
 - [ ] Nguồn thứ hai cho hạn dùng nối vào parser (PR).
 - [ ] Chụp xong ảnh tiền để train; chụp held-out phần hạn dùng: 200 ảnh, khoảng 50 sản phẩm.
 
-**Xong khi:** test 4, 10, 11, 12 xanh trong CI với model giả.
+**Xong khi:** test 4, 10, 11, 12, 20 xanh trong CI với model giả.
 
 ### Tuần 5 (18/01 - 24/01): đọc tiền và kiểm tra ảnh
 
@@ -79,8 +79,8 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 6 (25/01 - 31/01): MVP
 
-- [ ] Verifier: chỉ trả lời khi hai nguồn khớp (PR). Skill: `mattpocock-skills:tdd`, test 6, 8, 9, 15 và 16. Phải xong trước web app để MVP không đọc ra số chưa kiểm chứng.
-- [ ] Web app hai nút, chụp từng ảnh, câu trả lời do TalkBack và VoiceOver đọc (PR). Skill: `agent-skills:frontend-ui-engineering`.
+- [ ] Verifier và các mã kết thúc: chỉ trả lời khi hai nguồn khớp (PR). Skill: `mattpocock-skills:tdd`, test 6, 8, 9, 15, 16, 18 và 19. Phải xong trước web app để MVP không đọc ra số chưa kiểm chứng.
+- [ ] Web app hai nút, chụp từng ảnh, câu trả lời do TalkBack và VoiceOver đọc, giới hạn 3 lần chụp lại (PR). Skill: `agent-skills:frontend-ui-engineering`, test 17.
 - [ ] Tự làm test 1, 2, 4, 5, 7, 16 trên điện thoại thật.
 - [ ] Sơ đồ kiến trúc trong README; gộp `develop` vào `main`.
 
@@ -97,7 +97,7 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 8 (08/02 - 14/02, vướng Tết): eval chính
 
-- [ ] Gọi Gemini 5 lần cho mỗi ảnh held-out và lưu lại, rồi tính B1, B2, B3 và B3 bỏ bước kiểm tra ảnh từ các câu đã lưu; chạy red-team. Đây là kết quả chính.
+- [ ] Gọi Gemini 5 lần cho mỗi ảnh held-out và lưu lại, rồi tính B1, B2, B3 và B3 bỏ bước kiểm tra ảnh từ các câu đã lưu; kiểm tra ràng buộc cứng ở PRD mục 1; chạy red-team. Đây là kết quả chính.
 - [ ] Vẽ đường cong risk-coverage cho từng chế độ, tách nhóm dễ và nhóm khó. Skill: `dataviz`.
 - [ ] Tự chụp khi khung hình tốt (PR). Skill: `mattpocock-skills:tdd`, test 13 và 14. Trễ thì cắt bước này đầu tiên.
 
@@ -115,7 +115,7 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 10 (22/02 - 28/02): pilot vòng 2 và chốt số liệu
 
-- [ ] Pilot vòng 2 trên bản đã sửa.
+- [ ] Kiểm tra điều kiện chạy vòng 2 cho từng chế độ (PRD mục 6), rồi pilot vòng 2 trên bản đã sửa.
 - [ ] Eval lần 2, so sánh từng cặp với lần 1. Đây là kết quả phụ; ghi rõ held-out đã được dùng một lần.
 - [ ] Báo cáo độ ổn định, chi phí, độ trễ p95. Skill: `dataviz`.
 - [ ] Rà cả repo, dọn code thừa (PR). Skill: `/ponytail:ponytail-audit`.

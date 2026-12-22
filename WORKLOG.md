@@ -102,6 +102,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | PRD compared with P-078: retake limit, two more exit codes, zero-violation rule, label matching, pilot round 2 gate, tests 17-20 | - |
 | An | Expiry dates and banknotes made equal main tasks: 200 held-out photos each, two comparisons, tests 15 and 16 (ADR-006) | - |
 
 ### 21/12/2026

@@ -94,8 +94,9 @@ Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao.
 
 Không đưa một chế độ cho người dùng pilot nếu, trên held-out, có bất kỳ điều nào sau:
 
+- ràng buộc cứng ở PRD mục 1 bị vi phạm, dù chỉ một lần;
 - B3 không ít lỗi nguy hiểm hơn B2 ở cùng coverage;
 - B3 có hơn 2 lỗi nguy hiểm (guess);
 - coverage dưới 60% (guess).
 
-Khi đó báo cáo kết quả như một phát hiện, và chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp.
+Khi đó báo cáo kết quả như một phát hiện, và chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp. Điều kiện từ pilot vòng 1 sang vòng 2 nằm ở PRD mục 6.

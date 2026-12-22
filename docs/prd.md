@@ -52,6 +52,10 @@ Không dùng độ tự tin do model tự nói ra. Không dùng xác suất toke
 Độ ổn định: tính lại kết quả khi thay câu trả lời đầu tiên bằng từng câu trong 4 câu còn lại.
 **Lỗi nguy hiểm** là một câu trả lời nêu sai ngày, sai kết luận còn hạn, hoặc sai mệnh giá, kể cả khi ảnh không trả lời được.
 
+**Ràng buộc cứng, do code bảo đảm:** 0 lần nêu ngày hay mệnh giá khi hai nguồn không khớp, hoặc khi vi phạm quy tắc chạm mép (mục 4.6). Kiểm tra trên mọi lần chạy eval và nhật ký pilot. Vi phạm một lần là lỗi phần mềm phải sửa, không phải sai số thống kê.
+
+Các chỉ số dưới đây phụ thuộc vào model, nên chấp nhận sai số:
+
 1. **Lỗi nguy hiểm của B3 ít hơn B2 ở cùng coverage:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Tính riêng cho hạn dùng và cho tiền. Vì có hai phép so chính, mỗi phép dùng mức ý nghĩa 2,5% (khoảng tin cậy 97,5%). Luôn ghi kèm cận trên của tỷ lệ lỗi.
 2. **Coverage:** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Mục tiêu ≥ 80% trên nhóm dễ, sàn 60% trên toàn bộ (guess), tính riêng từng chế độ.
 3. **Từ chối đúng ≥ 80% (guess):** tỷ lệ ảnh không trả lời được mà MatViet không trả lời.
@@ -166,17 +170,20 @@ Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều ki�
 4. Ảnh đạt mới được gửi tới Gemini.
 5. Verifier so hai nguồn, quyết định trả lời hay từ chối.
 6. Code tạo câu trả lời từ các trường đã kiểm chứng; trình đọc màn hình đọc câu đó.
-7. Ghi nhật ký: thời gian từng bước, mã kết thúc, chi phí; không lưu ảnh nếu chưa có đồng ý.
+7. Ghi nhật ký: thời gian từng bước, giá trị mỗi nguồn đọc được, mã kết thúc, chi phí; không lưu ảnh nếu chưa có đồng ý.
 
 ### 4.5 Quy tắc đọc ngày
 
 | Trên bao bì | MatViet làm gì |
 | --- | --- |
-| Có chữ "HSD" hoặc "Hạn sử dụng" | Đọc ngày trước, tháng sau |
+| Có nhãn tiếng Việt: "HSD", "Hạn sử dụng", "Hạn dùng" | Đọc ngày trước, tháng sau |
 | Chỉ có tháng và năm ("EXP 03/2027") | "Hết hạn tháng 3 năm 2027" |
 | Không có chữ tiếng Việt và cả hai cách đọc ngày tháng đều hợp lệ | "Tôi không chắc", đọc nguyên các con số, không kết luận |
 | Chỉ thấy ngày sản xuất | Nói rõ đó là ngày sản xuất, không kết luận còn hạn |
 | "HSD: 12 tháng kể từ ngày sản xuất" | Chưa chốt: đếm tần suất trong bộ probe ở tuần 2. Trước đó xử lý như chỉ thấy ngày sản xuất |
+
+Trước khi tìm nhãn, code chuẩn hóa chữ OCR đọc được về Unicode NFC, rồi so không phân biệt hoa thường và dấu: "HAN SU DUNG" cũng là "Hạn sử dụng". Lý do: OCR có thể làm mất dấu (guess), và cùng một chữ có dấu có thể được lưu theo hai cách.
+Nhãn phải khớp cả từ hoặc cả cụm, không khớp một phần của từ khác.
 
 ### 4.6 Quy tắc chạm mép
 
@@ -188,6 +195,14 @@ Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều ki�
 - Mỗi lần chỉ đọc một tờ. Thấy từ hai tờ trở lên thì nói "Tôi thấy nhiều hơn một tờ, hãy đưa từng tờ một", không nêu mệnh giá và không cộng tiền.
 - Chỉ nhận các mệnh giá đang lưu hành từ 1.000đ tới 500.000đ. Mệnh giá khác thì "tôi không chắc".
 - Không nói gì về tiền thật hay giả (non-goal 7).
+
+### 4.8 Giới hạn chụp lại
+
+Người dùng không bị kẹt trong vòng chụp lại vô hạn.
+
+- Sau 3 lần liên tiếp (guess) kết thúc bằng `RETAKE`, `NOT_FOUND`, `UNSURE` hoặc `INVALID_OUTPUT` trong cùng một chế độ, MatViet nói: "Tôi vẫn chưa đọc được sau 3 lần. Hãy nhờ người khác xem giúp, hoặc thử lại sau."
+- Khi đó tự chụp dừng lại; người dùng vẫn tự bấm chụp tiếp được.
+- Bộ đếm về 0 khi có câu trả lời hoặc khi đổi chế độ. Số lần tối đa là một hằng số trong `src/schemas/`.
 
 ## 5. AI level and design
 
@@ -264,12 +279,15 @@ Mỗi lần chụp kết thúc với đúng một mã, do code ghi lại.
 | --- | --- | --- |
 | Hai nguồn khớp, ảnh đạt | `ANSWERED` | Câu trả lời do code tạo |
 | Ảnh mờ, tối, lóa hoặc vi phạm quy tắc chạm mép | `RETAKE` | Hướng dẫn chụp lại cụ thể; không gọi Gemini |
-| Ảnh đạt nhưng không thấy ngày hoặc tờ tiền nào | `NOT_FOUND` | "Tôi không thấy hạn sử dụng", gợi ý xoay sang mặt khác; không mô tả thứ có trong ảnh |
-| Hai nguồn không khớp, ngày mơ hồ, hoặc có nhiều hơn một tờ tiền | `UNSURE` | "Tôi không chắc", kèm gợi ý |
+| Ảnh đạt nhưng cả hai nguồn đều không thấy ngày hoặc tờ tiền nào | `NOT_FOUND` | "Tôi không thấy hạn sử dụng", gợi ý xoay sang mặt khác; không mô tả thứ có trong ảnh |
+| Hai nguồn không khớp, chỉ một nguồn đọc được, ngày mơ hồ, hoặc có nhiều hơn một tờ tiền | `UNSURE` | "Tôi không chắc", kèm gợi ý |
 | Gemini lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Không trả lời, kể cả khi nguồn thứ hai rất chắc: "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" |
+| Gemini trả về sai định dạng, hoặc ngày hay mệnh giá không hợp lệ | `INVALID_OUTPUT` | Không trả lời: "Tôi không chắc, hãy chụp lại". Không gọi lại Gemini trong cùng lần chụp, để giữ độ trễ |
+| OCR hoặc model tiền lỗi hay hết thời gian | `SECOND_SOURCE_UNAVAILABLE` | Không trả lời, kể cả khi Gemini rất chắc; không gọi Gemini; cùng câu nói như `VLM_UNAVAILABLE` |
 | Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Chỉ kiểm tra ảnh và hướng dẫn chụp, cùng câu nói như `VLM_UNAVAILABLE` |
 
 Không lỗi nào bị bỏ qua âm thầm: mỗi mã kết thúc được ghi vào nhật ký.
+Trong eval, ảnh kết thúc bằng `INVALID_OUTPUT` được tính là từ chối, và số ảnh loại này được báo cáo riêng.
 
 ### Guardrails
 
@@ -288,7 +306,7 @@ Nửa trong code là phần bảo đảm; nửa trong prompt chỉ là lớp b�
 
 Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 
-### Acceptance tests (16 rows)
+### Acceptance tests (20 rows)
 
 | # | Đầu vào | Hành vi mong đợi | Pass khi |
 | --- | --- | --- | --- |
@@ -308,6 +326,10 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 | 14 | Tự chụp: ảnh còn mờ | Không tự chụp | Không có lần chụp |
 | 15 | Gemini giả đọc 20.000đ, model tiền đọc 500.000đ | "Tôi không chắc" | Không nêu mệnh giá, mã `UNSURE` |
 | 16 | Nút Tiền, ảnh có hai tờ chồng lên nhau | "Tôi thấy nhiều hơn một tờ, hãy đưa từng tờ một" | Không nêu mệnh giá, mã `UNSURE` |
+| 17 | Ba ảnh quá tối liên tiếp ở cùng một chế độ | Lần thứ ba nói câu ở mục 4.8 | Lần 1 và 2 chỉ hướng dẫn; lần 3 có gợi ý nhờ người khác; tự chụp dừng |
+| 18 | Gemini giả trả về chữ tự do thay cho định dạng yêu cầu | "Tôi không chắc, hãy chụp lại" | Không nêu ngày hay mệnh giá, mã `INVALID_OUTPUT`, đúng 1 lần gọi Gemini |
+| 19 | OCR giả báo lỗi, ảnh rõ "HSD: 12/03/2027" | "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" | Không nêu ngày, không gọi Gemini, mã `SECOND_SOURCE_UNAVAILABLE` |
+| 20 | OCR đọc "HAN SU DUNG 05/04/2027", và "Hạn sử dụng 05/04/2027" ở dạng Unicode tách dấu (NFD) | "Còn hạn đến ngày 5 tháng 4 năm 2027" | Cả hai ra cùng ngày 05/04/2027, mã `ANSWERED` |
 
 ### Failure hypotheses (5)
 
@@ -326,6 +348,14 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 - Đo quyết định đúng, số lần chụp, thời gian. Số người ít nên chỉ mô tả, không kết luận mạnh.
 - Một lỗi nguy hiểm được đọc ra là tạm dừng chế độ đó để tìm nguyên nhân.
 
+**Điều kiện chạy vòng 2,** xét riêng từng chế độ, phải đạt cả ba:
+
+1. Nguyên nhân của mọi lỗi nguy hiểm ở vòng 1 đã được sửa, và mỗi lỗi có một ca trong bộ red-team đã pass.
+2. Ràng buộc cứng ở mục 1 không bị vi phạm lần nào, hoặc lỗi phần mềm đó đã được sửa và có test.
+3. Tổng số quyết định đúng bằng MatViet ở vòng 1 không thấp hơn khi dùng ứng dụng người tham gia đang dùng. Đây là quy tắc để đi tiếp, không phải kết luận thống kê.
+
+Chế độ không đạt thì không vào vòng 2: chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp, và báo cáo kết quả vòng 1 như một phát hiện.
+
 ## 7. Risks
 
 ### Risk register (8 rows)
@@ -343,4 +373,4 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 
 ### Stop threshold
 
-Điều kiện đi tiếp ở tuần 2 và ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa pilot nếu acceptance test 2, 5, 6, 9, 11, 15 hoặc 16 thất bại.
+Điều kiện đi tiếp ở tuần 2 và ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa pilot nếu acceptance test 2, 5, 6, 9, 11, 15, 16, 18 hoặc 19 thất bại. Điều kiện chạy vòng 2 của pilot nằm ở mục 6.
