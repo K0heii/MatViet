@@ -14,7 +14,8 @@ Graduation project (DATN) by An. Status (21/12/2026): G1, conditional go; no mod
 | PRD: scope, AI design, metrics, acceptance tests, risks | [docs/prd.md](docs/prd.md) |
 | 12-week plan and milestones | [docs/project/plan.md](docs/project/plan.md) |
 | Interviews | [docs/research/interviews.md](docs/research/interviews.md) |
-| MatViet against Gemini | [docs/research/gemini-evaluation.md](docs/research/gemini-evaluation.md) |
+| MatViet against Gemini, and the design review | [docs/research/gemini-evaluation.md](docs/research/gemini-evaluation.md) |
+| Research: banknote photo rules, ViFoodLabel, confidence by repeated questions | [docs/research/open-questions.md](docs/research/open-questions.md) |
 | Decisions (ADR) and daily log | [WORKLOG.md](WORKLOG.md) |
 | Weekly journal | [JOURNAL.md](JOURNAL.md) |
 | How to contribute and every command | [CONTRIBUTING.md](CONTRIBUTING.md) |
