@@ -1,13 +1,13 @@
 # Đánh giá thực tế: MatViet so với Gemini
 
-Cập nhật 22/12/2026, giai đoạn G1, sau ADR-007 và trước probe tuần 2.
+Cập nhật 22/12/2026, giai đoạn G1, sau ADR-008 và trước probe tuần 2.
 Chưa có số đo nào trên ảnh của MatViet. Điều chưa kiểm chứng được ghi (guess).
 
 ## Kết luận ngắn
 
 1. **Là một sản phẩm, Gemini hơn MatViet ở hầu hết mọi mặt.** MatViet không cạnh tranh ở đó.
 2. **Là một đồ án, bản v2 đủ tầm:** có câu hỏi đo được, baseline mạnh, và điểm dừng sớm ngày 03/01/2027.
-3. **Thiết kế thí nghiệm v2 có ba lỗ hổng** (mục 3), đã sửa trong PRD theo ADR-005 và ADR-006. Lượt phản biện sau đó (mục 7) được xử lý trong ADR-007.
+3. **Thiết kế thí nghiệm v2 có ba lỗ hổng** (mục 3), đã sửa trong PRD theo ADR-005 và ADR-006. Lượt phản biện sau đó (mục 7 và 8) được xử lý trong ADR-007 và ADR-008.
 
 ## 1. Gemini và MatViet, từng mặt
 
@@ -31,7 +31,7 @@ Lợi thế của MatViet nằm trọn ở hai dòng cuối. Vì vậy các lo�
 | Jev thừa và thêm độ trễ | Đã bỏ: hai nút thay cho câu hỏi tự do. Không nên đưa lại |
 | Nhãn sản phẩm không có cách kiểm chứng | Đã bỏ |
 | Mục tiêu lỗi ≤ 1% không đo được với 200 ảnh | Đã đổi thành so sánh từng cặp |
-| Coverage sập khi OCR yếu | Chưa xong: đo ở tuần 2, có phương án thay nguồn thứ hai |
+| Coverage sập khi OCR yếu | Chưa xong: đo ở tuần 2, có bước train thêm model tìm vùng ngày |
 
 ## 3. Ba lỗ hổng mới trong thí nghiệm v2
 
@@ -46,31 +46,31 @@ B3 chỉ nhận hoặc bỏ câu trả lời của Gemini, không tạo ra câu 
 Hạn dùng và tiền là hai câu hỏi riêng, nên mỗi chế độ cần đủ ảnh của chính nó, và mỗi phép so chỉ được dùng mức ý nghĩa 2,5%.
 Mô phỏng khả năng phát hiện được khác biệt cho **một chế độ** (`scripts/power_check.py`): mỗi sản phẩm 4 ảnh, hai phần ba là ảnh khó, B2 trả lời cùng số ảnh với B3, kiểm định theo sản phẩm.
 
-| Gemini sai tự tin trên ảnh khó | Số ảnh | Nguồn thứ hai chặn 90% lỗi | Chặn 75% | Chặn 60% |
+| B3 từ chối thừa bao nhiêu câu đúng | Gemini sai tự tin trên ảnh khó | Nguồn thứ hai chặn 90% lỗi | Chặn 75% | Chặn 60% |
 | --- | --- | --- | --- | --- |
-| 7,5% | 200 | 7% | 2% | 0% |
-| 15% | 200 | 39% | 10% | 1% |
-| 25% | 200 | 76% | 19% | 1% |
-| 7,5% | 300 | 26% | 6% | 1% |
-| 15% | 300 | 70% | 17% | 1% |
-| 25% | 300 | 93% | 29% | 1% |
+| 25% | 7,5% | 22% | 7% | 1% |
+| 25% | 15% | 72% | 19% | 2% |
+| 25% | 25% | 93% | 27% | 2% |
+| 60% (OCR yếu) | 7,5% | 11% | 1% | 0% |
+| 60% (OCR yếu) | 15% | 28% | 1% | 0% |
+| 60% (OCR yếu) | 25% | 42% | 1% | 0% |
 
-Giả định khác, đều là guess: 5 câu trả lời khác nhau ở một nửa số lỗi và ở 10% số câu đúng; B3 từ chối thừa 25% số câu đúng; ảnh dễ sai 1%.
-Script cũng kiểm tra chiều ngược lại: một B3 chỉ từ chối ngẫu nhiên thắng dưới 1% số lần.
+Các số trên là cho 300 ảnh (75 sản phẩm hoặc tờ tiền). Giả định khác, đều là guess: 5 câu trả lời khác nhau ở một nửa số lỗi và ở 10% số câu đúng; ảnh dễ sai 1%.
+Script cũng kiểm tra chiều ngược lại, khi B3 chỉ từ chối ngẫu nhiên: thắng giả dưới 2,5% khi B3 còn trả lời ít nhất 30% số ảnh, nhưng lên tới 3,8% khi chỉ trả lời 20%. Vì vậy PRD không kết luận thắng thua khi B3 trả lời dưới 30%.
 
-**Điều quan trọng nhất là nguồn thứ hai chặn được bao nhiêu lỗi**, không phải số ảnh. Dưới khoảng 75% thì 300 ảnh vẫn không đủ.
-Vì vậy: đo tỷ lệ này trên dev, rồi mới chốt số ảnh (200 tới 300 mỗi chế độ) và lời hứa của từng chế độ (PRD mục 1).
+**Điều quan trọng nhất là nguồn thứ hai chặn được bao nhiêu lỗi và có từ chối thừa nhiều không.** Chặn dưới khoảng 75% lỗi thì 300 ảnh vẫn không đủ.
+Vì vậy: số ảnh cố định ở 300 mỗi chế độ, còn lời hứa của từng chế độ chốt sau khi đo các tỷ lệ này trên dev (PRD mục 1).
 
 ### 3.3 Gemini đời mới có thể không cho xác suất token
 
 PRD cũ lấy độ tự tin của B2 từ xác suất token. Trên diễn đàn của Google, ngày 05/08/2026, có trả lời rằng dòng Gemini 3.x [không còn trả về logprobs](https://discuss.ai.google.dev/t/missing-logprobs-support-in-the-newest-gemini-models-3-1-pro-3-6-flash-on-vertex-ai-and-ai-studio/176557). Trang đó không ghi người trả lời có phải nhân viên Google không, và chưa thấy thông báo chính thức.
 
-**Đã sửa:** hỏi 5 lần và lấy tỷ lệ câu trả lời giống nhau là cách mặc định. Cách này chỉ cho vài mức điểm, nên ở nhóm đồng điểm thì tính số lỗi kỳ vọng để B2 trả lời đúng bằng số ảnh của B3 (PRD mục 1). Chi phí mỗi ảnh tăng khoảng 5 lần, chỉ trong eval.
+**Đã sửa:** hỏi 5 lần và lấy tỷ lệ câu trả lời giống nhau là cách mặc định. Cách này chỉ cho vài mức điểm, nên ở nhóm đồng điểm thì tính số lỗi kỳ vọng để B2 trả lời đúng bằng số ảnh của B3 (PRD mục 1). Chi phí mỗi ảnh tăng khoảng 5 lần (9 lần nếu B2 dùng ảnh biến đổi), chỉ trong eval.
 
 ## 4. Rủi ro khi thực hiện
 
 1. **Trường có thể bắt buộc tự train model.** Hỏi giảng viên ngay tuần 1. Model tiền đã đáp ứng phần này. Nếu OCR yếu thì train thêm model tìm vùng ngày trên bao bì với bộ [ExpDate](https://felizang.github.io/expdate/index_dataset.html) (1.767 ảnh thật kèm khung và nội dung ngày, CC BY 4.0).
-2. **Khối lượng ảnh.** 80 probe, 200 dev, 400 tới 600 held-out, cộng red-team và ảnh train tiền. Mỗi sản phẩm hoặc tờ tiền chụp khoảng 4 ảnh ở điều kiện khác nhau, nên held-out cần 50 tới 75 sản phẩm và 50 tới 75 tờ tiền. 50 tờ chia đều 9 mệnh giá là khoảng 5 triệu đồng tiền mặt, chụp xong vẫn tiêu được. Bộ [ViFoodLabel](https://data.mendeley.com/datasets/v97x4ys84h/2) (600 nhãn Việt Nam, CC BY-NC 4.0) có thể bổ sung cho dev phần ảnh dễ; nhiều nhãn trong đó chỉ ghi "xem trên bao bì" nên phải lọc. Giấy phép này không cho dùng thương mại, và chân trang Mendeley còn giữ quyền về huấn luyện AI, nên chỉ dùng để thử, không để train.
+2. **Khối lượng ảnh.** 80 probe, 200 dev, 600 held-out, cộng red-team và ảnh train tiền. Mỗi sản phẩm hoặc tờ tiền chụp khoảng 4 ảnh ở điều kiện khác nhau, nên held-out cần 75 sản phẩm và 75 tờ tiền. 75 tờ chia đều 9 mệnh giá là khoảng 7,4 triệu đồng tiền mặt, chụp xong vẫn tiêu được. Bộ [ViFoodLabel](https://data.mendeley.com/datasets/v97x4ys84h/2) (600 nhãn Việt Nam, CC BY-NC 4.0) có thể bổ sung cho dev phần ảnh dễ; nhiều nhãn trong đó chỉ ghi "xem trên bao bì" nên phải lọc. Giấy phép này không cho dùng thương mại, và chân trang Mendeley còn giữ quyền về huấn luyện AI, nên chỉ dùng để thử, không để train.
 3. **Dữ liệu gửi Gemini.** Theo [điều khoản hiện hành](https://aistudio.google.com/docs/terms), hiệu lực 23/03/2026, nội dung gửi qua gói miễn phí được dùng để cải thiện sản phẩm của Google và có thể có người đọc; gói trả phí thì không dùng cho việc đó. Điều khoản cũng dặn không gửi dữ liệu cá nhân qua gói miễn phí. Pilot phải dùng gói trả phí.
 4. **Kết quả âm.** Vẫn hợp lệ, nhưng có thể khó lấy điểm cao (guess). Cách giảm rủi ro là phát hiện sớm ở tuần 2, và giữ phần phân loại lỗi có giá trị dù B3 thắng hay không.
 5. **Phỏng vấn và Tết.** Chờ lịch phỏng vấn không được làm chậm probe; hai việc chạy song song.
@@ -97,8 +97,8 @@ Mỗi chế độ một bảng:
 
 | Lỗi nguy hiểm | Nghĩa là | Làm gì |
 | --- | --- | --- |
-| 0-2 | Gemini gần như đủ tốt ở chế độ này | Chụp thêm một bộ khó hơn, báo cáo riêng. Vẫn vậy thì vẫn xây và đo, nhưng không hứa B3 thắng; cả hai chế độ đều vậy thì đổi hướng |
-| Từ 3 trở lên | Còn lỗi để nguồn thứ hai chặn | Làm tiếp; số ảnh và lời hứa chốt theo bộ dev |
+| 0-2 | Gemini gần như đủ tốt ở chế độ này | Chế độ này không đạt điều kiện B. Vẫn xây và đo, nhưng không hứa B3 thắng; cả hai chế độ đều vậy thì theo bảng quyết định ở brief mục 6 |
+| Từ 3 trở lên | Còn lỗi để nguồn thứ hai chặn | Làm tiếp; lời hứa chốt theo bộ dev |
 
 40 ảnh vẫn là mẫu nhỏ: thấy 3 lỗi thì tỷ lệ thật có thể từ khoảng 2% đến 20%. Bảng này để ra quyết định, không để đưa vào quyển như một kết quả.
 
@@ -356,3 +356,20 @@ Các lỗ hổng còn lại hoặc mới phát sinh sau khi sửa theo ADR-007, 
 1. **Về tính hợp lệ của kiểm định chính (sign-flip permutation test):** Trên tập held-out có 2/3 ảnh khó và không trả lời được, nếu tổng tỷ lệ ảnh B3 trả lời thấp hơn 50%, hiệu số `expected_B2_err - B3_err` trên từng sản phẩm bị lệch phải mạnh chứ không đối xứng quanh 0 dưới giả thuyết không. Bạn đã kiểm tra tỷ lệ dương tính giả (Type I error) của sign-flip test ở mức trả lời 30%-45% chưa, và tại sao không dùng đúng cluster-bootstrap (có khớp lại `k/m` bên trong) làm kiểm định chính?
 2. **Về tính công bằng của B2 và khoảng cách với đặc tả 4.5:** Bảng Baseline khẳng định B2 chạy *"quy tắc code giống hệt B3"*, nhưng Gemini không trả về tọa độ chữ hay cờ ngôn ngữ nhãn (`HSD` so với `EXP`), và B2 bị ép lấy câu trả lời lần 1 thay vì majority vote của 5 lần gọi. Bạn chứng minh thế nào rằng phần lỗi B3 giảm được thật sự đến từ nguồn thứ hai, chứ không phải do B2 bị thiệt từ cách chọn câu lần 1, ảnh dịch/phóng cắt mép, hay thiếu thông tin nhãn?
 3. **Về điểm mù an toàn trên bao bì thật ở Việt Nam:** Với các trường hợp hai nguồn **cùng khớp trên đáp án sai** ngay trong chính luật của bạn (ví dụ hộp gia vị/thuốc cũ ghi `HSD: 28/05/22` bị cửa sổ năm `[-3, +5]` loại `2022` thành `"Còn hạn đến 22/05/2028"`, hay `"HSD: 28/03"` mất năm thành `"Còn hạn đến tháng 3 năm 2028"`, hay TalkBack tự đọc `"03/12/2027"` thành `"ngày 3 tháng 12"`), thiết kế của bạn bảo đảm thế nào rằng câu trả lời phát ra loa không gây hại cho người khiếm thị?
+
+### 8.12 Đối chiếu và cách xử lý (ADR-008)
+
+| Ý | Kết quả | Đã làm |
+| --- | --- | --- |
+| 8.1 Khoảng năm loại mất cách đọc thật | Đúng lỗi, không theo cách sửa | Bỏ hẳn khoảng năm sẽ từ chối 97% số ngày có năm 2 chữ số. Thay bằng: xét lùi 10 năm, và năm 2 chữ số đứng trước không bao giờ là đáp án; từ chối khoảng 47%. Chặn thêm năm "20", vì có thể là "2027" bị trầy (PRD 4.5, test 32, 34) |
+| 8.2 "28/03" thành tháng 3 năm 2028 | Đúng | Dạng tháng và năm chỉ nhận năm 4 chữ số (test 33) |
+| 8.3 Test 25, đọc nguyên con số | Đúng | Test 25 không đọc ngày; các ca khác đọc rời từng chữ số, không có dấu "/" (test 11, 21, 23); nghe thử ở tuần 6 |
+| 8.4 Định dạng của Gemini thiếu nhãn | Đúng | Thêm nhãn nguyên văn và câu thời hạn; code suy ra loại ngày cho cả hai nguồn (PRD 4.4, 4.5) |
+| 8.5 Kiểm định cho thắng giả | Phần lớn không đúng | Chạy đúng phép thử được đề nghị (từ chối 70%): thắng giả 0,7-2,3%, không tăng vọt. Bootstrap theo cụm cho khoảng 3%, tức là tệ hơn, nên giữ permutation test. Khi B3 chỉ trả lời 20% số ảnh thì thắng giả vượt mức, nên thêm ngưỡng tối thiểu 30%. Cho B2 và B3 bắt lỗi tương quan nhau thì power không giảm trong mô phỏng thử |
+| 8.6 Thứ tự mã, lớp "khác" | Đúng | Xét chạm mép trước `NOT_FOUND`; "tiền khác" và giấy tờ dừng trước Gemini. Thêm một ca reviewer chưa nêu: chế độ Hạn dùng gặp giấy tờ có in ngày (test 31, 38, 39, 40) |
+| 8.7 B2 yếu | Đúng một phần | Ảnh biến đổi chỉ thêm viền hoặc đổi sáng; so hai cách ở đúng số ảnh của B3; độ ổn định dùng cùng ảnh gốc. Đa số phiếu là kết quả phụ, vì phép so chính cần B2 và B3 chung một câu trả lời |
+| 8.8 Gắn nhãn, bảng chọn ngày | Đúng | Thứ tự gắn nhãn; bảng phủ hết mọi trường hợp; "NSX 010626" cạnh "HSD 010627" và nhãn chung "NSX/HSD" đọc được (test 35, 36) |
+| 8.9 Tháng bằng chữ, định nghĩa lỗi | Đúng | So chuỗi giữ chữ cái của tháng (test 37); lỗi nguy hiểm chỉ tính khi `ANSWERED`, con số đọc sai ở `UNSURE` được đếm riêng |
+| 8.10 Pilot, probe, cỡ mẫu | Đúng | Ứng dụng Gemini dùng ảnh chụp; bộ probe mở rộng không đổi quyết định; cố định 300 ảnh mỗi chế độ; lời hứa dùng cận thận trọng của ba tỷ lệ |
+
+Các con số 97%, 47%, và phép so với bootstrap đến từ mô phỏng chạy một lần ngày 22/12/2026, không lưu trong repo. 47% tính trên mọi ngày trong hai năm tới, không phải tần suất trên bao bì thật.

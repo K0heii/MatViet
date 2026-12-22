@@ -110,6 +110,22 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 - (-) Power depends mostly on the share of errors the second source stops; at 75% even 300 photos are too few.
 - (-) Swapping OCR for another vendor's VLM is no longer an option, so weak OCR means low coverage.
 
+### [ADR-008] Close the year-window hole and stop unreadable photos before Gemini (22/12/2026)
+
+**Context**: A second external review (`docs/research/gemini-evaluation.md` section 8) showed that the year window of ADR-007 turned "HSD 28/05/22" into 2028, that Gemini's output lacked the label the code rules need, and that photos of ID papers could reach Gemini.
+
+**Options**: drop the year window (refuses about 97% of 2-digit-year dates); keep a wide window and never accept a leading 2-digit year (about 47%); accept only 4-digit years.
+
+**Decision**: the wide window, 10 years back. A 2-digit year "20" is always unsure. Both sources return the raw label and one function maps it to the date kind. Unlabelled dates, other currencies and non-money papers stop before Gemini. Each mode gets 300 held-out photos; the dev set only decides the promise. The permutation test stays, with no verdict when B3 answers under 30% of the photos.
+
+**Consequences**:
+
+- (+) Tests 32 to 40 cover the wrong answers the review found; most papers never leave the server.
+- (+) "NSX 010626 / HSD 010627" and a shared "NSX/HSD:" label can now be answered.
+- (-) About half of the dates with a 2-digit year are refused; the probe counts how common they are.
+- (-) 200 more held-out photos, and about 7.4 million VND of notes to photograph.
+- (-) The design review stops here: the open questions need photos, not another reading.
+
 ---
 
 ## Log
@@ -118,6 +134,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Second external review applied: year window, raw labels, papers stop before Gemini, 300 held-out photos per mode, tests 32-40 (ADR-008) | - |
 | An | Research and three adversarial reviews applied: fair B2, ordered exit codes, date-reading rules, tests 21-31, new power simulation (ADR-007) | - |
 | An | PRD compared with P-078: retake limit, two more exit codes, zero-violation rule, label matching, pilot round 2 gate, tests 17-20 | - |
 | An | Expiry dates and banknotes made equal main tasks: 200 held-out photos each, two comparisons, tests 15 and 16 (ADR-006) | - |

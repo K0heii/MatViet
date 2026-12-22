@@ -1,6 +1,6 @@
 # Brief - MatViet
 
-Bản v2.2 ngày 22/12/2026, theo khung brief của P-078: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006); điều kiện đi tiếp và cổng an toàn trước pilot sửa sau phản biện (ADR-007).
+Bản v2.3 ngày 22/12/2026, theo khung brief của P-078: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006); điều kiện đi tiếp và cổng an toàn trước pilot sửa sau phản biện (ADR-007, ADR-008).
 Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc sửa sau các buổi phỏng vấn ở tuần 2 (`docs/research/interviews.md`).
 
 ## 1. Problem statement
@@ -76,10 +76,10 @@ MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh G
 Các ngưỡng dưới đây là guess.
 
 - **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng hoặc với tiền. Ghi riêng từng loại.
-- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Tiêu chí chụp ảnh khó được khóa trước khi chụp. Chưa đạt thì được chụp thêm một bộ khó hơn, ghi rõ là bộ mở rộng và báo cáo riêng, không gộp vào 40 ảnh đầu. Đạt B khi ít nhất một chế độ đạt.
+- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Tiêu chí chụp ảnh khó được khóa trước khi chụp. Kết quả của 40 ảnh này là cuối cùng: được chụp thêm bộ khó hơn để phân tích lỗi, nhưng bộ đó không đổi quyết định. Đạt B khi ít nhất một chế độ đạt.
 
 Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao.
-Probe chỉ quyết định có đi tiếp hay không. **Lời hứa của từng chế độ** (phép so có kết luận, hay chỉ mô tả và phân loại lỗi) được chốt ở tuần 7 theo bộ dev, cùng lúc với số ảnh held-out (PRD mục 1).
+Probe chỉ quyết định có đi tiếp hay không. **Lời hứa của từng chế độ** (phép so có kết luận, hay chỉ mô tả và phân loại lỗi) được chốt ở tuần 7 theo bộ dev (PRD mục 1).
 
 | Kết quả | Quyết định |
 | --- | --- |
