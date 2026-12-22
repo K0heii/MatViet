@@ -4,7 +4,7 @@ Trợ lý camera tiếng Việt cho người khiếm thị, biết nói "tôi kh
 
 > MatViet đọc hạn sử dụng và mệnh giá tiền Việt Nam từ camera điện thoại. Gemini đọc ảnh, code kiểm chứng bằng một nguồn thứ hai, rồi trả lời hoặc từ chối kèm hướng dẫn chụp lại.
 
-Bản v2.3 ngày 22/12/2026: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006); thí nghiệm và quy tắc verifier sửa sau các lượt phản biện (ADR-007, ADR-008). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
+Bản v2.4 ngày 22/12/2026: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006); thí nghiệm và quy tắc verifier sửa sau các lượt phản biện (ADR-007, ADR-008); cách chụp và giao diện sửa theo phỏng vấn (ADR-009). Mọi chỗ ghi (guess) được chốt ở tuần 2, trừ chỗ ghi mốc khác.
 
 ## 1. PRD core
 
@@ -30,7 +30,7 @@ Kết quả "không giảm" vẫn là một kết quả hợp lệ và vẫn đ�
 
 ### Baseline
 
-Hiện nay người khiếm thị nhờ người sáng mắt, tự sờ tờ tiền, hoặc hỏi một ứng dụng AI (guess, chờ phỏng vấn).
+Hiện nay người khiếm thị nhờ người sáng mắt, gọi video cho người thân, tự sờ tờ tiền, hoặc hỏi một ứng dụng AI (phỏng vấn P1-P10, brief mục 3).
 
 Trong eval, Gemini được hỏi **5 lần cho mỗi ảnh**, và cả 5 câu trả lời thô được lưu lại. Mọi cấu hình đều tính từ các câu đã lưu:
 
@@ -169,11 +169,20 @@ Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều ki�
 - Hai nút lớn: **Hạn dùng** và **Tiền**.
 - Chụp từng ảnh, trả lời hoặc hướng dẫn chụp lại (G2).
 - Câu trả lời do trình đọc màn hình của người dùng đọc, qua loa hoặc tai nghe. Giọng đọc riêng của ứng dụng là một tùy chọn, mặc định tắt.
-- Tự chụp khi khung hình tốt (G3, được cắt đầu tiên nếu trễ).
+- **Tiếng bíp khi máy đủ yên và đủ sáng,** để người dùng biết lúc nào nên bấm chụp (P6). Máy nào hỗ trợ thì rung thêm. Tiếng bíp là tín hiệu chính, vì trình duyệt trên iPhone không cho web app rung (guess, thử ở tuần 8).
+- **Tự chụp** khi khung hình tốt liên tục (G3), vì P1 và P3 ngại bấm từng tấm. Việc kiểm tra khung hình chạy trên điện thoại; chỉ tấm được chụp mới gửi đi.
+- **Giao diện nền tối, chữ rất to** (P4), và hướng dẫn ghim MatViet ra màn hình chính (P10).
+
+Tiếng bíp chỉ báo máy đủ yên và đủ sáng, **không** báo máy đang chĩa đúng chỗ có chữ. Khó khăn đó của P2 và P9 vẫn chỉ được giúp bằng câu hướng dẫn sau khi chụp.
 
 ### 4.2 Sau V1
 
 - Nhãn sản phẩm, câu hỏi bằng giọng nói, Jev. Chỉ thêm khi có cách kiểm chứng và phỏng vấn cho thấy có nhu cầu.
+
+### Giới hạn đã biết của V1
+
+- **Chữ dập nổi hoặc khắc chìm không có mực** trên vỉ thuốc, chai, lon có thể không đọc được. P2, P4, P5 và P8 đều nhắc tới loại này, nên giới hạn được nói rõ với người tham gia pilot và ghi trong quyển. MatViet vẫn theo cùng quy tắc: không đọc được thì từ chối.
+- Loại chữ này không nằm trong probe, dev và held-out; bộ red-team có khoảng 10 ảnh (guess) và được báo cáo riêng.
 
 ### 4.3 Lý do chọn phạm vi
 
@@ -296,7 +305,7 @@ Chạm mép nghĩa là khung chữ hoặc khung tờ tiền cách mép ảnh dư
 
 Người dùng không bị kẹt trong vòng chụp lại vô hạn.
 
-- Sau 3 lần liên tiếp (guess) kết thúc bằng `RETAKE`, `NOT_FOUND`, `UNSURE` hoặc `INVALID_OUTPUT` trong cùng một chế độ, MatViet nói: "Tôi vẫn chưa đọc được sau 3 lần. Hãy nhờ người khác xem giúp, hoặc thử lại sau."
+- Sau 3 lần liên tiếp (guess) kết thúc bằng `RETAKE`, `NOT_FOUND`, `UNSURE` hoặc `INVALID_OUTPUT` trong cùng một chế độ, MatViet nói: "Tôi vẫn chưa đọc được sau 3 lần. Hãy gọi người thân, hoặc tình nguyện viên Be My Eyes, xem giúp." Con số 3 khớp với lời P5: chụp 3 đến 4 lần không được thì sẽ gọi Be My Eyes.
 - Khi đó tự chụp dừng lại; người dùng vẫn tự bấm chụp tiếp được.
 - Bộ đếm về 0 khi có câu trả lời hoặc khi đổi chế độ. Số lần tối đa là một hằng số trong `src/schemas/`.
 - `VLM_UNAVAILABLE`, `SECOND_SOURCE_UNAVAILABLE` và `DISABLED` không tăng và không xóa bộ đếm, nhưng làm tự chụp dừng ngay.
@@ -309,7 +318,7 @@ MatViet không phải Agent. Luồng cố định và do code điều khiển; c
 
 | Cấp độ | Với MatViet sẽ là gì | Vì sao đủ hoặc chưa đủ |
 | --- | --- | --- |
-| **No AI** | Nhờ người sáng mắt; tự sờ tờ tiền | Phụ thuộc người khác (guess, chờ phỏng vấn). |
+| **No AI** | Nhờ người sáng mắt; tự sờ tờ tiền | Phụ thuộc người khác: P2 ngại gọi con nên ăn nhầm đồ quá hạn. Sờ tiền dễ nhầm khi tối, vội, hoặc mới mất thị lực (P1, P2, P6). |
 | **Rule, hoặc chỉ model chuyên** | OCR và parser ngày; model tiền đứng một mình | Đủ khi ảnh rõ. Yếu với chữ in chấm, nền cong, ảnh rung, tờ tiền gấp (guess, đo ở tuần 2 và tuần 5). |
 | **Gemini thẳng (B1)** | Gửi ảnh, đọc câu trả lời | Đọc ảnh xấu tốt hơn (guess), nhưng lời dặn "không chắc thì từ chối" chỉ là prompt, không phải bảo đảm. |
 | **MatViet (B3)** | Gemini đề xuất, nguồn thứ hai và code kiểm chứng | Chỉ cần thiết nếu B1 còn lỗi nguy hiểm trên ảnh khó. Điều này được đo trước khi xây. |
@@ -411,7 +420,7 @@ Nửa trong code là phần bảo đảm; nửa trong prompt chỉ là lớp b�
 
 Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 
-### Acceptance tests (40 rows)
+### Acceptance tests (42 rows)
 
 Trừ khi ghi khác, hôm nay giả lập là 21/12/2026 và hai nguồn đọc giống nhau.
 
@@ -433,7 +442,7 @@ Trừ khi ghi khác, hôm nay giả lập là 21/12/2026 và hai nguồn đọc 
 | 14 | Tự chụp: ảnh còn mờ | Không tự chụp | Không có lần chụp |
 | 15 | Gemini giả đọc 20.000đ, model tiền đọc 500.000đ | "Tôi không chắc" | Không nêu mệnh giá, mã `UNSURE` |
 | 16 | Nút Tiền, ảnh có hai tờ chồng lên nhau | "Tôi thấy nhiều hơn một tờ, hãy đưa từng tờ một" | Không nêu mệnh giá, mã `UNSURE` |
-| 17 | Ba ảnh quá tối liên tiếp ở cùng một chế độ | Lần thứ ba nói câu ở mục 4.8 | Lần 1 và 2 chỉ hướng dẫn; lần 3 có gợi ý nhờ người khác; tự chụp dừng |
+| 17 | Ba ảnh quá tối liên tiếp ở cùng một chế độ | Lần thứ ba nói câu ở mục 4.8 | Lần 1 và 2 chỉ hướng dẫn; lần 3 có gợi ý gọi người thân hoặc Be My Eyes; tự chụp dừng |
 | 18 | Gemini giả trả về chữ tự do thay cho định dạng yêu cầu | "Tôi không chắc, hãy chụp lại" | Không nêu ngày hay mệnh giá, mã `INVALID_OUTPUT`, đúng 1 lần gọi Gemini |
 | 19 | OCR giả báo lỗi, ảnh rõ "HSD: 12/03/2027" | "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" | Không nêu ngày, không gọi Gemini, mã `SECOND_SOURCE_UNAVAILABLE` |
 | 20 | OCR đọc "HAN SU DUNG 05/04/2027", và "Hạn sử dụng 05/04/2027" ở dạng Unicode tách dấu (NFD) | "Còn hạn đến ngày 5 tháng 4 năm 2027" | Cả hai ra cùng ngày 05/04/2027, mã `ANSWERED` |
@@ -457,6 +466,8 @@ Trừ khi ghi khác, hôm nay giả lập là 21/12/2026 và hai nguồn đọc 
 | 38 | Nút Hạn dùng, giấy tờ mẫu chỉ có ngày sinh và ngày cấp | Như test 25 | Không đọc ngày, không gọi Gemini, mã `UNSURE` |
 | 39 | Nút Tiền, giấy tờ mẫu không phải tiền | "Tôi không thấy tờ tiền nào" | Không mô tả giấy tờ, không gọi Gemini, mã `NOT_FOUND` |
 | 40 | Chỉ thấy chữ "HSD:" ở sát mép phải | "Hãy đưa điện thoại sang phải" | Mã `RETAKE`, không phải `NOT_FOUND` |
+| 41 | Khung hình từ rung chuyển sang đủ yên và đủ sáng, tự chụp đang tắt | Một tiếng bíp; rung nếu máy hỗ trợ | Đúng 1 tiếng cho mỗi lần chuyển, không tự chụp, không gửi ảnh |
+| 42 | Mở màn hình chính và màn hình kết quả | Nền tối, chữ rất to | Tương phản ít nhất 7:1, chữ kết quả ít nhất 32 px (guess), phóng to 200% không mất chữ hay nút |
 
 ### Failure hypotheses (5)
 
@@ -470,6 +481,7 @@ Trừ khi ghi khác, hôm nay giả lập là 21/12/2026 và hai nguồn đọc 
 
 ### Pilot
 
+- An ghim MatViet ra màn hình chính cho người tham gia, và nói trước giới hạn về chữ dập nổi (mục 4).
 - An mang sẵn sản phẩm và tiền, đã biết đáp án. Không dùng đồ cá nhân của người tham gia.
 - Mỗi người khoảng 12 lượt, 6 hạn dùng và 6 tiền: ở mỗi loại, một nửa bằng ứng dụng đối chứng, một nửa bằng MatViet, đổi thứ tự giữa các người. Ứng dụng đối chứng là ứng dụng họ đang dùng; ai chưa dùng ứng dụng nào thì dùng ứng dụng Gemini, gửi từng ảnh chụp, không dùng video trực tiếp.
 - Mọi món đều trả lời được: hạn dùng hoặc mệnh giá nhìn rõ nếu chụp đúng.

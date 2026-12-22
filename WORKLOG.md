@@ -126,6 +126,21 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 - (-) 200 more held-out photos, and about 7.4 million VND of notes to photograph.
 - (-) The design review stops here: the open questions need photos, not another reading.
 
+### [ADR-009] Easier capture and a clearer way out, from the interviews (22/12/2026)
+
+**Context**: P1 and P3 dislike taking photos one by one, P6's hand shakes, P5 gives up after 3 to 4 refusals, P4 needs dark and very large text, P10 fears older users lose the web page. Automatic capture was the first thing to cut.
+
+**Options**: keep the scope; add live video; add a ready sound, keep automatic capture until last, and fix the interface.
+
+**Decision**: the third. A beep says the phone is still and the light is enough; automatic capture reuses that check and is now cut last. After 3 failed photos MatViet suggests a relative or a Be My Eyes volunteer. Dark, very large interface, pinned to the home screen. Embossed text without ink is a stated limit, tested only in the red-team set.
+
+**Consequences**:
+
+- (+) Four of the complaints get an answer without touching the verifier or the experiment.
+- (-) The beep does not say whether the camera points at the text, which P2 and P9 find hardest.
+- (-) Vibration probably does not work for a web app on iPhone, so sound carries the signal.
+- (-) If week 8 runs late, pilot round 2 goes before automatic capture does.
+
 ---
 
 ## Log
@@ -134,6 +149,8 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Interview changes in PRD and plan: ready beep, automatic capture cut last, dark large interface, embossed text as a limit, tests 41-42 (ADR-009) | - |
+| An | 10 interviews (9 blind or low-vision, 1 relative), noted from memory; brief and PRD evidence filled, condition A met | - |
 | An | Second external review applied: year window, raw labels, papers stop before Gemini, 300 held-out photos per mode, tests 32-40 (ADR-008) | - |
 | An | Research and three adversarial reviews applied: fair B2, ordered exit codes, date-reading rules, tests 21-31, new power simulation (ADR-007) | - |
 | An | PRD compared with P-078: retake limit, two more exit codes, zero-violation rule, label matching, pilot round 2 gate, tests 17-20 | - |
