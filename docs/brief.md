@@ -91,7 +91,7 @@ MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh G
 Các ngưỡng dưới đây là guess.
 
 - **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng hoặc với tiền. Ghi riêng từng loại. **Đã đạt:** hạn dùng 4/5 (P1, P2, P4, P5), tiền 2/5 (P1, P2).
-- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Tiêu chí chụp ảnh khó được khóa trước khi chụp. Kết quả của 40 ảnh này là cuối cùng: được chụp thêm bộ khó hơn để phân tích lỗi, nhưng bộ đó không đổi quyết định. Đạt B khi ít nhất một chế độ đạt.
+- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Ứng dụng hiện có tốt nhất vẫn sai tự tin ít nhất 3 trong 20 lượt (`docs/research/existing-apps.md`), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Tiêu chí chụp ảnh khó được khóa trước khi chụp. Kết quả của 40 ảnh này là cuối cùng: được chụp thêm bộ khó hơn để phân tích lỗi, nhưng bộ đó không đổi quyết định. Đạt B khi ít nhất một chế độ đạt.
 
 Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao.
 Probe chỉ quyết định có đi tiếp hay không. **Lời hứa của từng chế độ** (phép so có kết luận, hay chỉ mô tả và phân loại lỗi) được chốt ở tuần 7 theo bộ dev (PRD mục 1).

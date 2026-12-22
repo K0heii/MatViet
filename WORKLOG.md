@@ -149,6 +149,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Trial sheet for the existing apps: 20 expiry-date and 20 banknote trials, result codes and pass rule fixed before testing | - |
 | An | Interview changes in PRD and plan: ready beep, automatic capture cut last, dark large interface, embossed text as a limit, tests 41-42 (ADR-009) | - |
 | An | 10 interviews (9 blind or low-vision, 1 relative), noted from memory; brief and PRD evidence filled, condition A met | - |
 | An | Second external review applied: year window, raw labels, papers stop before Gemini, 300 held-out photos per mode, tests 32-40 (ADR-008) | - |

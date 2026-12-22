@@ -33,7 +33,7 @@ Bước không ghi skill là việc phải tự làm.
 - [x] Hỏi xoáy PRD, sửa thành v2 (ADR-004).
 - [x] Liên hệ hội người mù và người quen để hẹn 5-8 buổi phỏng vấn. Làm đầu tiên vì phải chờ người khác.
 - [ ] Hỏi giảng viên hạn nộp, tiêu chí chấm, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`.
-- [ ] Thử các ứng dụng hiện có (Gemini, Be My AI; Cash Reader cho tiền) trên 20 món đồ và 20 tờ tiền thật bằng tiếng Việt, một nửa cố ý chụp xấu. Ghi mỗi lần sai tự tin vào `docs/research/`.
+- [ ] Thử các ứng dụng hiện có (Gemini, Be My AI; Cash Reader cho tiền) trên 20 lượt hạn dùng và 20 lượt tiền bằng tiếng Việt, một nửa cố ý chụp xấu, theo `docs/research/existing-apps.md`.
 - [x] Research các chỗ chưa kiểm chứng (`docs/research/open-questions.md`) và phản biện PRD (ADR-007, ADR-008).
 
 **Xong khi:** có bảng kết quả 20 món đồ và 20 tờ tiền.
