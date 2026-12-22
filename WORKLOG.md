@@ -58,7 +58,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 - (+) Answers "why not just call Gemini?" with a measurement, and drops two components.
 - (+) The "at most 1% errors" target, which 200 photos cannot prove, becomes a paired comparison.
-- (-) Coverage is capped by the second source; week 2 measures it and ADR-006 records the choice.
+- (-) Coverage is capped by the second source; week 2 measures it and ADR-007 records the choice.
 - (-) Photos go to a foreign service, so the pilot needs consent and a check of the data terms.
 - (-) If Gemini is already nearly error-free on hard photos, the project changes direction.
 
@@ -78,9 +78,31 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 - (-) The overall error rate no longer resembles real life, so easy and hard photos are reported apart.
 - (-) B2's five answers give only a few coverage levels, so the match with B3 is approximate.
 
+### [ADR-006] Expiry dates and banknotes are equal main tasks (22/12/2026)
+
+**Context**: ADR-004 made banknotes a side feature and ADR-005 gave them 60 held-out photos, too few to conclude anything. An wants both tasks in the project.
+
+**Options**: expiry dates as the only main result; one pooled result over both tasks; two separate main results.
+
+**Decision**: two separate main results. Each mode gets 40 probe, 100 dev and 200 held-out photos, two thirds of the held-out hard, and its own B3 against B2 comparison at the 2.5% level. The banknote mode can no longer be cut. This replaces the task order in ADR-004 and the photo counts in ADR-005.
+
+**Consequences**:
+
+- (+) The study shows whether a second source helps on free text, on a closed set of values, or on both.
+- (+) The fine-tuned banknote model covers a possible requirement to train a model.
+- (-) Twice the held-out photos, about 50 products and 50 banknotes, all taken by hand.
+- (-) The stricter level needs 7 photos in favour of B3 instead of 6 (`scripts/power_check.py`).
+- (-) Banknote photos stay private: Decree 87/2023/NĐ-CP limits copying images of Vietnamese money (summary read, full text not yet).
+
 ---
 
 ## Log
+
+### 22/12/2026
+
+| Who | What | Time |
+| --- | --- | --- |
+| An | Expiry dates and banknotes made equal main tasks: 200 held-out photos each, two comparisons, tests 15 and 16 (ADR-006) | - |
 
 ### 21/12/2026
 

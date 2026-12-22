@@ -1,6 +1,6 @@
 # Brief - MatViet
 
-Bản v2 ngày 21/12/2026, theo khung brief của P-078, sửa sau buổi hỏi xoáy (ADR-004) và sau đánh giá so với Gemini (ADR-005).
+Bản v2.1 ngày 22/12/2026, theo khung brief của P-078: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006, sửa ADR-004 và ADR-005).
 Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc sửa sau các buổi phỏng vấn ở tuần 2 (`docs/research/interviews.md`).
 
 ## 1. Problem statement
@@ -9,7 +9,7 @@ Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc s�
 - **Workflow:** Khi cần biết hạn sử dụng hay mệnh giá tờ tiền, họ nhờ người sáng mắt, tự sờ (với tiền), hoặc chụp ảnh và hỏi một ứng dụng AI (guess, chờ phỏng vấn).
 - **Bottleneck:** Khó chĩa camera cho trúng khi không nhìn thấy; khi ảnh mờ hoặc lệch, AI có thể vẫn trả lời tự tin và người dùng không tự kiểm tra lại được.
 - **Impact:** Dùng đồ đã hết hạn, đưa nhầm tiền (chờ phỏng vấn: cần lời kể về lần gần nhất chuyện này xảy ra).
-- **Success metric:** Ít lỗi nguy hiểm hơn cách từ chối đơn giản nhất quanh Gemini (B2), ở cùng mức coverage. Chi tiết ở PRD mục 1.
+- **Success metric:** Ở từng chế độ, ít lỗi nguy hiểm hơn cách từ chối đơn giản nhất quanh Gemini (B2), ở cùng mức coverage. Chi tiết ở PRD mục 1.
 - **Boundary:** Chỉ hạn sử dụng và tiền. Không đọc nhãn, không mô tả, không dẫn đường, không tư vấn thuốc (PRD non-goals).
 
 ## 2. Who first
@@ -44,13 +44,14 @@ Ngược với MatViet:
 - Gemini Guided Vision miễn phí trên Android và chỉ người dùng cách di chuyển camera ([Google, 10/2026](https://blog.google/innovation-and-ai/products/gemini-app/guided-vision-gemini-live/)). Chưa biết có hỗ trợ tiếng Việt không.
 - Be My Eyes mở bản beta video trực tiếp với AI ([18/12/2026](https://www.bemyeyes.com/news/be-my-eyes-launches-live-ai-visual-assistance/)).
 - Kính AI của hai học sinh Cần Thơ đọc tiền Việt, chỉ xác nhận khi ít nhất hai lần đọc khớp nhau, không thì yêu cầu chụp lại ([Tuổi Trẻ, 15/12/2026](https://tuoitre.vn/kinh-ai-doc-menh-gia-tien-viet-ho-tro-nguoi-khiem-thi-100261215123411709.htm)).
+- Cash Reader đã hỗ trợ đồng Việt Nam ([danh sách tiền tệ](https://cashreader.app/currencies/), tra ngày 22/12/2026); chưa thử độ chính xác trên ảnh xấu.
 - Chỉ khoảng 20.000 trong hơn 72.000 hội viên Hội Người mù thường xuyên dùng máy tính hoặc điện thoại thông minh ([VnEconomy, 1/2026](https://vneconomy.vn/techconnect/chuyen-doi-so-va-ai-chia-khoa-mo-rong-co-hoi-hoa-nhap-cho-nguoi-khuyet-tat.htm)).
 
 Đánh giá đầy đủ so với Gemini: `docs/research/gemini-evaluation.md`.
 
 ## 4. Why this level of AI
 
-- **Rule (OCR và parser ngày):** Đủ khi chữ in rõ, yếu với chữ in chấm và ảnh rung (guess, đo ở tuần 2).
+- **Rule (OCR và parser ngày) hoặc model tiền đứng một mình:** Đủ khi ảnh rõ, yếu với chữ in chấm, ảnh rung và tờ tiền gấp (guess, đo ở tuần 2 và tuần 5).
 - **Gemini thẳng:** Đọc ảnh xấu tốt hơn (guess), nhưng lời dặn từ chối chỉ là prompt. Đây là baseline B1.
 - **MatViet:** Gemini đề xuất, nguồn thứ hai và code kiểm chứng.
 - **Agent:** Không cần. Các bước cố định và do code điều khiển.
@@ -61,9 +62,9 @@ MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh G
 
 **Đóng góp của đồ án:**
 
-1. Số đo cho câu hỏi nghiên cứu ở PRD mục 1, kể cả khi kết quả là "không giảm".
+1. Hai số đo cho hai câu hỏi nghiên cứu ở PRD mục 1, một cho hạn dùng và một cho tiền, kể cả khi kết quả là "không giảm".
 2. Bộ ảnh hạn dùng tiếng Việt chụp trong điều kiện xấu, công bố kèm nhãn, không có người trong ảnh.
-3. Mã nguồn mở và báo cáo lỗi: ngày mơ hồ, chữ in chấm, ảnh bị cắt.
+3. Mã nguồn mở và báo cáo lỗi: ngày mơ hồ, chữ in chấm, ảnh bị cắt, tờ tiền gấp hoặc chồng nhau. Ảnh tiền không công bố (PRD rủi ro 8).
 
 ## 6. Decision
 
@@ -73,12 +74,13 @@ MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh G
 
 Các ngưỡng dưới đây là guess.
 
-- **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng.
-- **Điều kiện B, cách hiện có còn sai:** các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ thật, **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe. Nếu chưa đạt, thêm ảnh khó hơn và thử lại một lần.
+- **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng hoặc với tiền. Ghi riêng từng loại.
+- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Nếu chưa đạt, thêm ảnh khó hơn và thử lại một lần. Đạt B khi ít nhất một chế độ đạt.
 
-Số lỗi trong 40 ảnh probe còn quyết định đồ án được hứa gì:
+Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao. Số lỗi trong 40 ảnh probe của mỗi chế độ quyết định chế độ đó được hứa gì:
 
-- **3-5 lỗi:** chỉ hứa kết quả mô tả và phân loại lỗi, vì held-out khó cho kết luận chắc.
+- **0-2 lỗi, sau khi đã thử lại:** báo cáo rằng Gemini đã đủ tốt ở chế độ này; không hứa B3 thắng.
+- **3-5 lỗi:** tăng held-out của chế độ đó lên 300 ảnh; chỉ hứa kết quả mô tả và phân loại lỗi.
 - **Từ 6 lỗi trở lên:** hứa phép so B3 với B2 như thiết kế.
 
 | Kết quả | Quyết định |

@@ -6,6 +6,7 @@ from math import comb
 RUNS = 4000
 EASY_ERROR = 0.01  # share of easy photos B1 gets dangerously wrong (guess)
 B3_CATCHES = 0.9  # share of B1's dangerous errors B3 stops (guess)
+ALPHA = 0.025  # 5% split over the two main comparisons, expiry dates and banknotes
 
 
 def sign_test(wins: int, losses: int) -> float:
@@ -27,16 +28,16 @@ def power(photos: int, hard: int, hard_error: float, b2_catches: float) -> float
             b3, b2 = random.random() < B3_CATCHES, random.random() < b2_catches
             wins += b3 and not b2
             losses += b2 and not b3
-        found += wins > losses and sign_test(wins, losses) <= 0.05
+        found += wins > losses and sign_test(wins, losses) <= ALPHA
     return found / RUNS
 
 
 if __name__ == "__main__":
     random.seed(1)
-    assert sign_test(5, 0) > 0.05 > sign_test(6, 0)
+    assert sign_test(6, 0) > ALPHA > sign_test(7, 0)
     print("photos | hard | B1 error on hard | B2 catches | power")
-    # All 200 photos with a third or two thirds hard, then the 140 expiry photos alone, two thirds hard.
-    for photos, hard in ((200, 67), (200, 133), (140, 93)):
+    # Photos of one mode, two thirds hard: the old banknote and expiry sets, then the size chosen for each mode.
+    for photos, hard in ((60, 40), (140, 93), (200, 133), (300, 200)):
         for hard_error in (0.075, 0.15, 0.25):
             for b2_catches in (0.3, 0.5):
                 share = power(photos, hard, hard_error, b2_catches)

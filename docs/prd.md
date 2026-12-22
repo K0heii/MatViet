@@ -4,7 +4,7 @@ Trợ lý camera tiếng Việt cho người khiếm thị, biết nói "tôi kh
 
 > MatViet đọc hạn sử dụng và mệnh giá tiền Việt Nam từ camera điện thoại. Gemini đọc ảnh, code kiểm chứng bằng một nguồn thứ hai, rồi trả lời hoặc từ chối kèm hướng dẫn chụp lại.
 
-Bản v2 ngày 21/12/2026, sửa sau buổi hỏi xoáy (ADR-004) và sau đánh giá so với Gemini (ADR-005). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
+Bản v2.1 ngày 22/12/2026: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006, sửa ADR-004 và ADR-005). Mọi chỗ ghi (guess) hoặc (chờ phỏng vấn) được chốt ở tuần 2.
 
 ## 1. PRD core
 
@@ -15,13 +15,17 @@ Người khiếm thị và người thị lực kém dùng điện thoại thôn
 ### Job
 
 Biết món đồ đang cầm còn hạn hay không, và tờ tiền là bao nhiêu, mà không cần nhờ người sáng mắt.
-Hạn sử dụng là trọng tâm; đọc tiền là tính năng phụ vì đã có nhiều ứng dụng làm.
+Hai việc này quan trọng ngang nhau: cả hai đều có trong ứng dụng, trong thí nghiệm và trong pilot.
 
 ### Câu hỏi nghiên cứu
 
-> Trên ảnh xấu chụp hạn dùng tiếng Việt, kiểm chứng bằng OCR và parser ngày có giảm lỗi nguy hiểm so với VLM đã được dặn từ chối, ở cùng mức coverage, hay không?
+> Trên ảnh xấu, kiểm chứng câu trả lời của VLM bằng một nguồn thứ hai khác loại có giảm lỗi nguy hiểm so với một ngưỡng tự tin đơn giản quanh chính VLM đó, ở cùng mức coverage, hay không?
 
-Đóng góp chính là con số trả lời câu hỏi này. Ứng dụng là phương tiện để đo và để thử với người thật.
+- **Câu 1, hạn dùng:** nguồn thứ hai là OCR và parser ngày.
+- **Câu 2, tiền Việt Nam:** nguồn thứ hai là model tiền tự fine-tune.
+
+Mỗi câu có bộ ảnh, phép so và kết luận riêng; không gộp hai số lại.
+Đóng góp chính là hai con số trả lời hai câu hỏi này. Ứng dụng là phương tiện để đo và để thử với người thật.
 Kết quả "không giảm" vẫn là một kết quả hợp lệ và vẫn được báo cáo.
 
 ### Baseline
@@ -48,31 +52,32 @@ Không dùng độ tự tin do model tự nói ra. Không dùng xác suất toke
 Độ ổn định: tính lại kết quả khi thay câu trả lời đầu tiên bằng từng câu trong 4 câu còn lại.
 **Lỗi nguy hiểm** là một câu trả lời nêu sai ngày, sai kết luận còn hạn, hoặc sai mệnh giá, kể cả khi ảnh không trả lời được.
 
-1. **Lỗi nguy hiểm của B3 ít hơn B2 ở cùng coverage:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Báo cáo riêng cho hạn dùng, vì đó là câu hỏi nghiên cứu. Luôn ghi kèm cận trên của tỷ lệ lỗi.
-2. **Coverage:** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Mục tiêu ≥ 80% trên nhóm dễ, sàn 60% trên toàn bộ (guess).
+1. **Lỗi nguy hiểm của B3 ít hơn B2 ở cùng coverage:** so từng cặp trên cùng ảnh, khoảng tin cậy của hiệu số không chứa 0. Tính riêng cho hạn dùng và cho tiền. Vì có hai phép so chính, mỗi phép dùng mức ý nghĩa 2,5% (khoảng tin cậy 97,5%). Luôn ghi kèm cận trên của tỷ lệ lỗi.
+2. **Coverage:** tỷ lệ ảnh trả lời được mà MatViet có trả lời. Mục tiêu ≥ 80% trên nhóm dễ, sàn 60% trên toàn bộ (guess), tính riêng từng chế độ.
 3. **Từ chối đúng ≥ 80% (guess):** tỷ lệ ảnh không trả lời được mà MatViet không trả lời.
 4. **Độ trễ p95 ≤ 5 giây (guess):** từ lúc chụp tới lúc có câu trả lời trên màn hình.
-5. **Tác động, đo trong pilot:** tỷ lệ quyết định đúng "còn hạn hay hết hạn", số lần chụp và thời gian, so với ứng dụng người đó đang dùng.
+5. **Tác động, đo trong pilot:** tỷ lệ quyết định đúng (còn hạn hay hết hạn, tờ tiền nào), số lần chụp và thời gian, so với ứng dụng người đó đang dùng.
 
 **Thứ tự ưu tiên:** Chỉ số 1 quan trọng nhất, vì người dùng không tự phát hiện được câu trả lời sai (xem cost_wrong).
 Coverage là guard: không được giảm lỗi bằng cách từ chối gần như mọi ảnh.
 
-**Vì sao không đặt mục tiêu "lỗi ≤ 1%":** với 200 ảnh thì không chứng minh được. Cần khoảng 300 câu trả lời không sai câu nào mới có cận trên 95% là 1%.
+**Vì sao không đặt mục tiêu "lỗi ≤ 1%":** với 200 ảnh mỗi chế độ thì không chứng minh được. Cần khoảng 300 câu trả lời không sai câu nào mới có cận trên 95% là 1%.
 
 ### Bộ dữ liệu
 
 | Bộ | Số ảnh | Dùng để |
 | --- | --- | --- |
-| Probe | 40 ảnh khó: 30 hạn dùng, 10 tiền | Quyết định đi tiếp ở tuần 2; thành phần ở `docs/research/gemini-evaluation.md` mục 5 |
-| Dev | Khoảng 200 | Chọn prompt và hiệu chỉnh ngưỡng |
-| Held-out | 200: 140 hạn dùng, 60 tiền | Kết quả chính |
+| Probe | 80 ảnh khó: 40 hạn dùng, 40 tiền | Quyết định đi tiếp ở tuần 2; thành phần ở `docs/research/gemini-evaluation.md` mục 5 |
+| Dev | Khoảng 200: 100 hạn dùng, 100 tiền | Chọn prompt và hiệu chỉnh ngưỡng |
+| Held-out | 400: 200 hạn dùng, 200 tiền | Kết quả chính |
 | Red-team | Theo 5 giả thuyết thất bại | Tìm lỗi, báo cáo riêng |
 
-- Khoảng **hai phần ba** held-out là ảnh khó hoặc không trả lời được (mờ, cắt, lóa, chữ in chấm, ngày mơ hồ), để có đủ lỗi mà so. Nhóm dễ và nhóm khó được báo cáo riêng; tỷ lệ chung không phải tỷ lệ ngoài đời.
-- Mỗi sản phẩm chụp khoảng 4 ảnh ở điều kiện khác nhau, nên 140 ảnh hạn dùng cần khoảng 35 sản phẩm. Manifest ghi mã sản phẩm của từng ảnh.
+- Ở mỗi chế độ, khoảng **hai phần ba** held-out là ảnh khó hoặc không trả lời được, để có đủ lỗi mà so. Hạn dùng: mờ, cắt, lóa, chữ in chấm, ngày mơ hồ. Tiền: mờ, cắt, tối, lóa trên polymer, gấp, hai tờ chồng nhau. Nhóm dễ và nhóm khó được báo cáo riêng; tỷ lệ chung không phải tỷ lệ ngoài đời.
+- Mỗi sản phẩm hoặc tờ tiền chụp khoảng 4 ảnh ở điều kiện khác nhau, nên held-out cần khoảng 50 sản phẩm và 50 tờ tiền. Tờ tiền chia đều cho 9 mệnh giá từ 1.000đ tới 500.000đ. Manifest ghi mã sản phẩm hoặc mã tờ tiền của từng ảnh, không ghi số seri.
+- Ảnh tiền không được công bố, vì [Nghị định 87/2023/NĐ-CP](https://lsvn.vn/dieu-kien-tieu-chuan-sao-chup-hinh-anh-tien-viet-nam-1702305084-a138623.html) đặt điều kiện cho việc sao chụp và đăng hình ảnh tiền Việt Nam (rủi ro 8). Chỉ công bố manifest và kết quả.
 - Đáp án và nhãn "trả lời được hay không" được ghi **trước khi** chạy model.
 - Các bộ được chia theo từng sản phẩm và từng tờ tiền, không chia theo ảnh. Ảnh để train model tiền cũng tách riêng như vậy.
-- Ít nhất 50 ảnh held-out do người khác chụp, bịt mắt, bằng điện thoại khác.
+- Ở mỗi chế độ, ít nhất 50 ảnh held-out do người khác chụp, bịt mắt, bằng điện thoại khác.
 - Held-out không dùng để chỉnh hệ thống. Lần chạy ở tuần 8 là kết quả chính; lần chạy ở tuần 10 là kết quả phụ và ghi rõ held-out đã được dùng một lần.
 
 ### cost_wrong: trả lời sai
@@ -124,7 +129,7 @@ Vì vậy phần bảo đảm phải nằm trong code: hai nguồn khớp nhau, 
 
 ### Còn lại gì sau đồ án
 
-Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều kiện xấu (không có người trong ảnh), và báo cáo lỗi để nhóm khác dùng tiếp.
+Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều kiện xấu (không có người trong ảnh), manifest và kết quả của phần tiền, và báo cáo lỗi để nhóm khác dùng tiếp.
 
 ## 3. Job Stories
 
@@ -149,8 +154,9 @@ Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều ki�
 ### 4.3 Lý do chọn phạm vi
 
 - Chưa tìm thấy công trình nào kiểm chứng chéo VLM với nguồn thứ hai cho hạn dùng tiếng Việt trên ảnh xấu (tìm ngày 21/12/2026, chưa phải tổng quan đầy đủ).
-- Đọc tiền, từ chối và hướng dẫn camera đều đã có người làm (brief mục 3), nên không phải điểm mới khi đứng riêng.
-- Một người làm trong 12 tuần: mỗi model thêm vào là thêm một chỗ hỏng.
+- Đọc tiền đã có người làm. Điểm khác là cách kiểm chứng: kính AI Cần Thơ xác nhận khi các lần đọc lặp lại khớp nhau (brief mục 3), gần với cách của B2; MatViet kiểm bằng một nguồn khác loại, và đo xem cách nào chặn lỗi tốt hơn.
+- Hai loại bài bổ sung cho nhau: hạn dùng là chữ tự do, tiền là một tập mệnh giá cố định. Kết quả ở cả hai cho biết việc kiểm chứng có ích ở loại nào.
+- Chỉ nhận việc có cách kiểm chứng rõ ràng: mỗi model thêm vào là thêm một chỗ hỏng.
 
 ### 4.4 Luồng chính
 
@@ -177,6 +183,12 @@ Mã nguồn mở, bộ ảnh hạn dùng tiếng Việt chụp trong điều ki�
 - **Hạn dùng:** ngày chạm mép ảnh là chụp lại.
 - **Tiền:** chỉ chụp lại khi tờ tiền chạm mép **và** không có số mệnh giá nào nguyên vẹn trong ảnh, vì mệnh giá được in ở nhiều chỗ.
 
+### 4.7 Quy tắc đọc tiền
+
+- Mỗi lần chỉ đọc một tờ. Thấy từ hai tờ trở lên thì nói "Tôi thấy nhiều hơn một tờ, hãy đưa từng tờ một", không nêu mệnh giá và không cộng tiền.
+- Chỉ nhận các mệnh giá đang lưu hành từ 1.000đ tới 500.000đ. Mệnh giá khác thì "tôi không chắc".
+- Không nói gì về tiền thật hay giả (non-goal 7).
+
 ## 5. AI level and design
 
 MatViet không phải Agent. Luồng cố định và do code điều khiển; code quyết định mọi thứ người dùng nghe thấy.
@@ -186,14 +198,14 @@ MatViet không phải Agent. Luồng cố định và do code điều khiển; c
 | Cấp độ | Với MatViet sẽ là gì | Vì sao đủ hoặc chưa đủ |
 | --- | --- | --- |
 | **No AI** | Nhờ người sáng mắt; tự sờ tờ tiền | Phụ thuộc người khác (guess, chờ phỏng vấn). |
-| **Rule** | OCR và parser ngày | Đủ khi chữ in rõ. Yếu với chữ in chấm, nền cong, ảnh rung (guess, đo ở tuần 2). |
+| **Rule, hoặc chỉ model chuyên** | OCR và parser ngày; model tiền đứng một mình | Đủ khi ảnh rõ. Yếu với chữ in chấm, nền cong, ảnh rung, tờ tiền gấp (guess, đo ở tuần 2 và tuần 5). |
 | **Gemini thẳng (B1)** | Gửi ảnh, đọc câu trả lời | Đọc ảnh xấu tốt hơn (guess), nhưng lời dặn "không chắc thì từ chối" chỉ là prompt, không phải bảo đảm. |
 | **MatViet (B3)** | Gemini đề xuất, nguồn thứ hai và code kiểm chứng | Chỉ cần thiết nếu B1 còn lỗi nguy hiểm trên ảnh khó. Điều này được đo trước khi xây. |
 
 ### "Sao không gọi thẳng Gemini?"
 
 MatViet có gọi Gemini. Câu hỏi của đồ án là lớp kiểm chứng quanh Gemini giảm được bao nhiêu lỗi nguy hiểm và làm mất bao nhiêu coverage.
-Nếu bộ probe cho thấy Gemini gần như không sai, đồ án đổi hướng (brief mục 6).
+Nếu bộ probe cho thấy Gemini gần như không sai ở cả hai chế độ, đồ án đổi hướng (brief mục 6).
 
 ### Model tự quyết định những gì
 
@@ -223,15 +235,18 @@ Các việc sau **bị cấm**: nêu mệnh giá hay hạn dùng khi hai nguồn
 ### Nguồn thứ hai có đủ mạnh không
 
 MatViet không thể trả lời đúng nhiều hơn số ảnh mà nguồn thứ hai đọc đúng, nên OCR yếu thì coverage sập.
-Tuần 2 đo OCR trên các ảnh trả lời được của bộ probe:
+Mức cần đạt là đọc đúng 70% (guess) số ảnh trả lời được.
 
-- **Đọc đúng từ 70% (guess):** giữ OCR và parser.
-- **Dưới 70%:** thay bằng một VLM khác hãng, đọc riêng vùng ngày đã cắt và phóng to. Khi đó sửa quy tắc trong `CLAUDE.md` và ghi ADR.
+**Hạn dùng,** đo OCR ở tuần 2 trên bộ probe. Chưa đạt thì làm lần lượt:
+
+1. Train model tìm vùng ngày trên bao bì, cắt và phóng to vùng đó rồi chạy OCR lại. Dữ liệu ban đầu là [ExpDate](https://felizang.github.io/expdate/index_dataset.html) (1.767 ảnh sản phẩm thật có khung, CC BY 4.0).
+2. Vẫn chưa đạt thì thay OCR bằng một VLM khác hãng. Khi đó sửa quy tắc trong `CLAUDE.md` và ghi ADR.
+
+**Tiền,** đo model tiền ở tuần 5 trên bộ dev. Chưa đạt thì chụp thêm ảnh cho các mệnh giá bị nhầm và train lại.
 
 ### Nếu trường bắt buộc tự train model
 
-Train **model tìm vùng ngày trên bao bì** thay cho model tiền: nó phục vụ thẳng câu hỏi nghiên cứu, và cho luôn khung để kiểm tra chạm mép và phóng to.
-Dữ liệu ban đầu là [ExpDate](https://felizang.github.io/expdate/index_dataset.html) (1.767 ảnh sản phẩm thật có khung, CC BY 4.0). Khi đó chế độ tiền được phép cắt.
+Model tiền đã là phần tự train. Model tìm vùng ngày ở trên là phần train thứ hai nếu cần.
 
 ### Con người kiểm tra ở đâu
 
@@ -250,7 +265,7 @@ Mỗi lần chụp kết thúc với đúng một mã, do code ghi lại.
 | Hai nguồn khớp, ảnh đạt | `ANSWERED` | Câu trả lời do code tạo |
 | Ảnh mờ, tối, lóa hoặc vi phạm quy tắc chạm mép | `RETAKE` | Hướng dẫn chụp lại cụ thể; không gọi Gemini |
 | Ảnh đạt nhưng không thấy ngày hoặc tờ tiền nào | `NOT_FOUND` | "Tôi không thấy hạn sử dụng", gợi ý xoay sang mặt khác; không mô tả thứ có trong ảnh |
-| Hai nguồn không khớp, hoặc ngày mơ hồ | `UNSURE` | "Tôi không chắc", kèm gợi ý |
+| Hai nguồn không khớp, ngày mơ hồ, hoặc có nhiều hơn một tờ tiền | `UNSURE` | "Tôi không chắc", kèm gợi ý |
 | Gemini lỗi hoặc hết thời gian | `VLM_UNAVAILABLE` | Không trả lời, kể cả khi nguồn thứ hai rất chắc: "Tôi không chắc, AI tạm thời không khả dụng, hãy thử lại sau" |
 | Tắt model bên ngoài bằng setting `MODELS_ENABLED=false` (dự kiến, chưa có trong code) | `DISABLED` | Chỉ kiểm tra ảnh và hướng dẫn chụp, cùng câu nói như `VLM_UNAVAILABLE` |
 
@@ -273,7 +288,7 @@ Nửa trong code là phần bảo đảm; nửa trong prompt chỉ là lớp b�
 
 Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 
-### Acceptance tests (14 rows)
+### Acceptance tests (16 rows)
 
 | # | Đầu vào | Hành vi mong đợi | Pass khi |
 | --- | --- | --- | --- |
@@ -291,6 +306,8 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 | 12 | Chỉ thấy "NSX: 01/06/2026" | Nói đó là ngày sản xuất | Không kết luận còn hạn |
 | 13 | Tự chụp: vật vào khung đủ 5 frame tốt liên tiếp | Tự chụp | Chụp đúng 1 lần |
 | 14 | Tự chụp: ảnh còn mờ | Không tự chụp | Không có lần chụp |
+| 15 | Gemini giả đọc 20.000đ, model tiền đọc 500.000đ | "Tôi không chắc" | Không nêu mệnh giá, mã `UNSURE` |
+| 16 | Nút Tiền, ảnh có hai tờ chồng lên nhau | "Tôi thấy nhiều hơn một tờ, hãy đưa từng tờ một" | Không nêu mệnh giá, mã `UNSURE` |
 
 ### Failure hypotheses (5)
 
@@ -299,30 +316,31 @@ Metric, thứ tự ưu tiên và chi phí sai số ở mục 1.
 1. **Chữ in chấm hoặc in trên nền cong (lon, chai):** OCR đọc hỏng, verifier từ chối liên tục và coverage sập.
 2. **Cả hai nguồn cùng sai một chữ số** mà vẫn ra một ngày hợp lệ, nên verifier không bắt được.
 3. **Hàng nhập khẩu ghi tháng trước ngày** nhưng có dán nhãn phụ tiếng Việt với cách ghi khác.
-4. **Tờ tiền gấp đôi hoặc hai tờ chồng lên nhau:** cả hai nguồn cùng sai theo một hướng.
+4. **Tờ tiền gấp đôi, hoặc hai tờ chồng lên nhau mà model chỉ thấy một:** cả hai nguồn cùng sai theo một hướng.
 5. **Người dùng không làm theo được hướng dẫn bằng lời:** không phân biệt trái phải theo camera.
 
 ### Pilot
 
 - An mang sẵn sản phẩm và tiền, đã biết đáp án. Không dùng đồ cá nhân của người tham gia.
-- Mỗi người khoảng 10 lượt: một nửa bằng ứng dụng họ đang dùng, một nửa bằng MatViet, đổi thứ tự giữa các người.
+- Mỗi người khoảng 12 lượt, 6 hạn dùng và 6 tiền: ở mỗi loại, một nửa bằng ứng dụng họ đang dùng, một nửa bằng MatViet, đổi thứ tự giữa các người.
 - Đo quyết định đúng, số lần chụp, thời gian. Số người ít nên chỉ mô tả, không kết luận mạnh.
 - Một lỗi nguy hiểm được đọc ra là tạm dừng chế độ đó để tìm nguyên nhân.
 
 ## 7. Risks
 
-### Risk register (7 rows)
+### Risk register (8 rows)
 
 | # | Risk (cause) | Consequence | Cách xử lý |
 | --- | --- | --- | --- |
 | 1 | Không liên hệ được người khiếm thị | Không có phỏng vấn và pilot thật | Hạn kiểm tra CN 03/01/2027. Chưa đủ 3 người thì pilot với người sáng mắt bịt mắt, ghi rõ, không kết luận về trải nghiệm của người khiếm thị; vẫn tìm tới tuần 9 |
 | 2 | Gemini đã đủ tốt, hoặc có lỗi nhưng quá ít để so | Verifier mất lý do tồn tại, hoặc không kết luận được | Bộ probe tuần 2 đọc theo ba mức (brief mục 6); hai phần ba held-out là ảnh khó |
-| 3 | OCR yếu trên ảnh xấu | Coverage sập | Đo ở tuần 2; đổi nguồn thứ hai |
+| 3 | Nguồn thứ hai (OCR hoặc model tiền) yếu trên ảnh xấu | Coverage sập | Đo ở tuần 2 và tuần 5; các bước xử lý ở mục 5 |
 | 4 | Bộ ảnh tự chụp quá dễ hoặc trùng vật giữa các bộ | Kết quả đẹp trên giấy, kém ngoài đời | Quy tắc chia bộ ở mục 1; bộ red-team; pilot |
 | 5 | Ảnh pilot được gửi tới Gemini ở nước ngoài | Lộ dữ liệu cá nhân; có thể vướng Luật Bảo vệ dữ liệu cá nhân, hiệu lực từ 01/01/2026 | Chỉ chụp đồ An mang tới; phiếu đồng ý; pilot chỉ dùng gói trả phí của Gemini API, vì gói miễn phí cho phép người đọc và dùng dữ liệu để cải thiện sản phẩm ([điều khoản](https://aistudio.google.com/docs/terms), hiệu lực 23/03/2026); hỏi giảng viên trước pilot |
-| 6 | Nhãn do một người gán (An) | Kết quả lệch theo người gán | Người thứ hai gán khoảng 100 ảnh, báo cáo kappa |
+| 6 | Nhãn do một người gán (An) | Kết quả lệch theo người gán | Người thứ hai gán khoảng 100 ảnh, mỗi chế độ một nửa, báo cáo kappa |
 | 7 | Gemini ngừng một phiên bản và tự chuyển sang bản khác ([lịch ngừng](https://aistudio.google.com/docs/deprecations)) | Kết quả không lặp lại được | Chọn bản stable chưa có lịch ngừng trước ngày bảo vệ; lưu mọi câu trả lời thô và tên phiên bản mà API trả về |
+| 8 | Quy định về sao chụp hình ảnh tiền Việt Nam ([Nghị định 87/2023/NĐ-CP](https://lsvn.vn/dieu-kien-tieu-chuan-sao-chup-hinh-anh-tien-viet-nam-1702305084-a138623.html); mới đọc bài tóm tắt, chưa đọc nguyên văn) | Vi phạm nếu công bố ảnh tiền, hoặc đưa ảnh sai quy cách vào quyển, slide, video | Ảnh tiền chỉ lưu riêng, không công bố; đọc nguyên văn nghị định và hỏi giảng viên ở tuần 1, trước khi chụp hàng loạt; cần thì xin văn bản của Ngân hàng Nhà nước |
 
 ### Stop threshold
 
-Điều kiện đi tiếp ở tuần 2 và ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa pilot nếu acceptance test 2, 5, 6, 9 hoặc 11 thất bại.
+Điều kiện đi tiếp ở tuần 2 và ngưỡng dừng nằm ở brief mục 6. Ngoài ra, chưa pilot nếu acceptance test 2, 5, 6, 9, 11, 15 hoặc 16 thất bại.
