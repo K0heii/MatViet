@@ -78,7 +78,7 @@ PRD cũ lấy độ tự tin của B2 từ xác suất token. Trên diễn đàn
 
 ## 5. Probe tuần 2
 
-**80 ảnh khó:**
+**80 ảnh khó,** cách chụp, số lượng từng loại và cách ghi nhãn ở `docs/research/photo-recipe.md`. Tóm tắt:
 
 - **40 ảnh hạn dùng:** ít nhất 10 ảnh bị cắt ở mép, 10 ảnh chữ in chấm hoặc nền cong, 7 ảnh ngày mơ hồ; phần còn lại là mờ, lóa, tối.
 - **40 ảnh tiền:** đủ 9 mệnh giá; ít nhất 10 ảnh bị cắt ở mép, 8 ảnh tờ gấp, 6 ảnh hai tờ chồng nhau; phần còn lại là mờ, lóa trên polymer, tối. Ít nhất 10 ảnh do người bịt mắt cầm tiền trên tay chụp.

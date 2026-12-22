@@ -141,6 +141,22 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 - (-) Vibration probably does not work for a web app on iPhone, so sound carries the signal.
 - (-) If week 8 runs late, pilot round 2 goes before automatic capture does.
 
+### [ADR-010] Gemini Helium through the Interactions API, PaddleOCR in its own requirements file (22/12/2026)
+
+**Context**: The probe needs one Gemini model and one OCR. The [Gemini 3 models are marked previous generation](https://aistudio.google.com/docs/models), and the docs now lead with the Interactions API.
+
+**Options**: `gemini-3.8-flash` (marked stable); `gemini-helium` (released 18/12/2026, free and paid tiers); `gemini-4-carbon` (stronger, over twice the price, no free tier).
+
+**Decision**: `gemini-helium`, thinking level `low` (guess, for the 5-second target; the default is `high`). A baseline from an older generation would look weak. The model and the level are settings, and every stored answer keeps both and the name the API returned. Each call is one attempt, so no hidden retry counts as latency. PaddleOCR is pinned in `requirements-ocr.txt`, and the probe compares its mobile and medium models.
+
+**Consequences**:
+
+- (+) No [shutdown date is announced](https://aistudio.google.com/docs/deprecations) for the model.
+- (+) CI stays small: tests use a fake Gemini and install no OCR.
+- (-) The model is four days old and the page does not call it stable; check the shutdown list again before the held-out set is locked.
+- (-) `low` may make the baseline weaker than `high`; compare both on the probe photos before locking.
+- (-) On this laptop the medium OCR took about 8 seconds and the mobile one 0.3 on a drawn image, so only the mobile one fits the target without a GPU.
+
 ---
 
 ## Log
@@ -149,6 +165,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Photo recipe and week-2 probe script: Gemini Helium, two ways of asking 5 times, PaddleOCR, stored answers and report (ADR-010) | - |
 | An | Trial sheet for the existing apps: 20 expiry-date and 20 banknote trials, result codes and pass rule fixed before testing | - |
 | An | Interview changes in PRD and plan: ready beep, automatic capture cut last, dark large interface, embossed text as a limit, tests 41-42 (ADR-009) | - |
 | An | 10 interviews (9 blind or low-vision, 1 relative), noted from memory; brief and PRD evidence filled, condition A met | - |

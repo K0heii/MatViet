@@ -32,7 +32,7 @@ Bước không ghi skill là việc phải tự làm.
 - [x] Brief và PRD v1; đánh giá so với Gemini (`docs/research/gemini-evaluation.md`).
 - [x] Hỏi xoáy PRD, sửa thành v2 (ADR-004).
 - [x] Liên hệ hội người mù và người quen để hẹn 5-8 buổi phỏng vấn. Làm đầu tiên vì phải chờ người khác.
-- [ ] Hỏi giảng viên hạn nộp, tiêu chí chấm, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`.
+- [ ] Hỏi giảng viên hạn nộp, tiêu chí chấm, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`. Tạm thời theo An (22/12/2026): chỉ fine-tune model tiền, không có thủ tục riêng; trường yêu cầu khác thì đổi sau.
 - [ ] Thử các ứng dụng hiện có (Gemini, Be My AI; Cash Reader cho tiền) trên 20 lượt hạn dùng và 20 lượt tiền bằng tiếng Việt, một nửa cố ý chụp xấu, theo `docs/research/existing-apps.md`.
 - [x] Research các chỗ chưa kiểm chứng (`docs/research/open-questions.md`) và phản biện PRD (ADR-007, ADR-008).
 
@@ -41,10 +41,11 @@ Bước không ghi skill là việc phải tự làm.
 ### Tuần 2 (28/12 - 03/01): thử trước khi xây
 
 - [x] Phỏng vấn, ghi vào `docs/research/interviews.md`; điền Evidence của brief và baseline của PRD.
-- [ ] Viết và khóa tiêu chí chụp ảnh khó, dùng chung cho probe, dev và held-out.
-- [ ] Chụp bộ probe 80 ảnh khó: 40 hạn dùng, 40 tiền, đủ các loại ở `docs/research/gemini-evaluation.md` mục 5. Ghi đáp án trước khi chạy model. Không chờ lịch phỏng vấn.
-- [ ] Chọn bản Gemini stable chưa có lịch ngừng trước ngày bảo vệ.
-- [ ] Script chạy probe (PR): Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Lưu mọi câu trả lời thô. Hỏi 5 lần theo cả hai cách ở PRD mục 1 và đếm bao nhiêu ảnh đạt 5/5. Điền bảng ở `docs/research/gemini-evaluation.md` mục 5.
+- [x] Viết tiêu chí chụp ảnh khó, dùng chung cho probe, dev và held-out (`docs/research/photo-recipe.md`). Commit trước khi chụp tấm đầu tiên để khóa.
+- [ ] Chụp bộ probe 80 ảnh khó: 40 hạn dùng, 40 tiền, theo số lượng ở `docs/research/photo-recipe.md`. Ghi đáp án trước khi chạy model. Không chờ lịch phỏng vấn.
+- [x] Chọn bản Gemini chưa có lịch ngừng: `gemini-helium` (ADR-010). Kiểm tra lại lịch ngừng trước khi khóa held-out.
+- [x] Script chạy probe (PR), `scripts/probe.py`: Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Lưu mọi câu trả lời thô. Hỏi 5 lần theo cả hai cách ở PRD mục 1 và đếm bao nhiêu ảnh đạt 5/5.
+- [ ] Chạy probe với API key thật: thử `--limit 2` trước, rồi chạy hết. Điền bảng ở `docs/research/gemini-evaluation.md` mục 5.
 - [ ] Chọn nguồn thứ hai theo PRD mục 5, ghim phiên bản Gemini, đếm tần suất năm 2 chữ số, ngày 1 chữ số, nhãn chung "NSX/HSD" và "12 tháng kể từ ngày sản xuất", chốt quy tắc tờ tiền chạm mép (PRD mục 4.6); ghi ADR.
 - [ ] Wireframe hai nút và luồng chụp lại, nền tối và chữ rất to. Skill: `mattpocock-skills:prototype`.
 - [ ] CN 03/01: chốt go, go có điều kiện, not yet hay no-go theo brief mục 6; gộp `develop` vào `main`.
@@ -63,7 +64,7 @@ Bước không ghi skill là việc phải tự làm.
 ### Tuần 4 (11/01 - 17/01): đọc hạn dùng
 
 - [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12, 20 tới 28, 32 tới 37 của PRD, thêm ngày 31/02.
-- [ ] Nguồn thứ hai cho hạn dùng nối vào parser (PR).
+- [ ] Nguồn thứ hai cho hạn dùng nối vào parser (PR). PaddleOCR làm rơi chữ có dấu ("Hạn sử dụng" thành "Hn s dng"), nên cần VietOCR đọc lại dòng có nhãn, hoặc so nhãn chịu được lỗi này.
 - [ ] Chụp xong ảnh tiền để train; chụp held-out phần hạn dùng: 300 ảnh, khoảng 75 sản phẩm.
 
 **Xong khi:** test 4, 10, 11, 12, 20 tới 28, 32 tới 37 xanh trong CI với model giả.

@@ -11,7 +11,9 @@ When the stage or the stack changes, update this file first.
 
 ## What not to trust
 
-- The code is only the app shell and `/health`; no model is wired in yet.
+- The code is the app shell, `/health` and the week-2 probe (`scripts/probe.py`); the API does not call a model yet.
+- `src/vlm.py` was tested with the real SDK against a local fake server, never yet against Gemini itself.
+- PaddleOCR reads digits well but drops toned Vietnamese letters ("Hạn sử dụng" becomes "Hn s dng"), seen on drawn text, not on photos.
 - Every metric target in `docs/prd.md` is a guess until the week-2 probe of Gemini and OCR.
 - The interviews were written down from memory: cite the point, never as a word-for-word quote.
 - That Gemini reads bad photos better than OCR is a guess (`docs/research/gemini-evaluation.md`), and so is Vietnamese support in Guided Vision.

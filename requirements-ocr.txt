@@ -1,0 +1,3 @@
+# The OCR second source. Kept apart because it is large, and tests and CI use a fake.
+paddlepaddle==3.2.0
+paddleocr==3.8.0
