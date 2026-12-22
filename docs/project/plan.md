@@ -34,27 +34,27 @@ Bước không ghi skill là việc phải tự làm.
 - [ ] Liên hệ hội người mù và người quen để hẹn 5-8 buổi phỏng vấn. Làm đầu tiên vì phải chờ người khác.
 - [ ] Hỏi giảng viên hạn nộp, tiêu chí chấm, có bắt buộc tự train model không, mẫu quyển, yêu cầu khi gửi ảnh pilot ra nước ngoài. Skill: `/mattpocock-skills:to-questionnaire`.
 - [ ] Thử các ứng dụng hiện có (Gemini, Be My AI; Cash Reader cho tiền) trên 20 món đồ và 20 tờ tiền thật bằng tiếng Việt, một nửa cố ý chụp xấu. Ghi mỗi lần sai tự tin vào `docs/research/`.
-- [ ] Đọc nguyên văn Nghị định 87/2023/NĐ-CP về sao chụp tiền Việt Nam (PRD rủi ro 8), hỏi giảng viên cùng lúc.
-- [ ] Đọc toàn văn các bài ở brief mục 3. Skill: `mattpocock-skills:research`.
+- [x] Research các chỗ chưa kiểm chứng (`docs/research/open-questions.md`) và phản biện PRD (ADR-007).
 
 **Xong khi:** có ít nhất 2 lịch phỏng vấn và bảng kết quả 20 món đồ và 20 tờ tiền.
 
 ### Tuần 2 (28/12 - 03/01): thử trước khi xây
 
 - [ ] Phỏng vấn, ghi vào `docs/research/interviews.md`; điền Evidence của brief và baseline của PRD.
+- [ ] Viết và khóa tiêu chí chụp ảnh khó, dùng chung cho probe, dev và held-out.
 - [ ] Chụp bộ probe 80 ảnh khó: 40 hạn dùng, 40 tiền, đủ các loại ở `docs/research/gemini-evaluation.md` mục 5. Ghi đáp án trước khi chạy model. Không chờ lịch phỏng vấn.
 - [ ] Chọn bản Gemini stable chưa có lịch ngừng trước ngày bảo vệ.
-- [ ] Script chạy probe (PR): Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Lưu mọi câu trả lời thô; điền bảng ở `docs/research/gemini-evaluation.md` mục 5.
-- [ ] Chọn nguồn thứ hai theo PRD mục 5, ghim phiên bản Gemini, chốt cách đọc "12 tháng kể từ ngày sản xuất"; ghi ADR-007.
+- [ ] Script chạy probe (PR): Gemini trả lời thẳng, Gemini được dặn từ chối, OCR. Lưu mọi câu trả lời thô. Hỏi 5 lần theo cả hai cách ở PRD mục 1 và đếm bao nhiêu ảnh đạt 5/5. Điền bảng ở `docs/research/gemini-evaluation.md` mục 5.
+- [ ] Chọn nguồn thứ hai theo PRD mục 5, ghim phiên bản Gemini, đếm tần suất năm 2 chữ số, ngày 1 chữ số và "12 tháng kể từ ngày sản xuất", chốt quy tắc tờ tiền chạm mép (PRD mục 4.6); ghi ADR.
 - [ ] Wireframe hai nút và luồng chụp lại. Skill: `mattpocock-skills:prototype`.
 - [ ] CN 03/01: chốt go, go có điều kiện, not yet hay no-go theo brief mục 6; gộp `develop` vào `main`.
 
-**Xong khi (G1):** có quyết định bằng văn bản kèm số đo, ADR-007, và brief có trích dẫn thật.
+**Xong khi (G1):** có quyết định bằng văn bản kèm số đo, ADR, và brief có trích dẫn thật.
 
 ### Tuần 3 (04/01 - 10/01): dữ liệu và B1
 
 - [ ] Viết quy ước gán nhãn, chụp và gán nhãn bộ dev khoảng 200 ảnh, mỗi chế độ một nửa; manifest vào git (có mã sản phẩm hoặc mã tờ tiền), ảnh thì không.
-- [ ] Bắt đầu chụp ảnh tiền để train; xem các bộ ảnh tiền Việt trên Roboflow có dùng thêm được không (giấy phép, chất lượng nhãn). Dùng các tờ tiền không xuất hiện trong dev và held-out.
+- [ ] Bắt đầu chụp ảnh tiền để train; xem các bộ ảnh tiền Việt trên Roboflow có dùng thêm được không (giấy phép, chất lượng nhãn). Dùng ít nhất 2 điện thoại, nhiều nền và ánh sáng, và có lớp "khác" (PRD mục 1). Dùng các tờ tiền không xuất hiện trong dev và held-out.
 - [ ] API nhận ảnh và chế độ (hạn dùng hoặc tiền), với Gemini thật và Gemini giả (PR). Skill: `mattpocock-skills:tdd`.
 - [ ] Script eval và số đo B1 trên bộ dev (PR).
 
@@ -62,24 +62,24 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 4 (11/01 - 17/01): đọc hạn dùng
 
-- [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12, 20 của PRD, thêm ngày 31/02.
+- [ ] Parser ngày theo PRD mục 4.5 (PR). Skill: `mattpocock-skills:tdd`; test 4, 10, 11, 12, 20 tới 28 của PRD, thêm ngày 31/02.
 - [ ] Nguồn thứ hai cho hạn dùng nối vào parser (PR).
 - [ ] Chụp xong ảnh tiền để train; chụp held-out phần hạn dùng: 200 ảnh, khoảng 50 sản phẩm.
 
-**Xong khi:** test 4, 10, 11, 12, 20 xanh trong CI với model giả.
+**Xong khi:** test 4, 10, 11, 12, 20 tới 28 xanh trong CI với model giả.
 
 ### Tuần 5 (18/01 - 24/01): đọc tiền và kiểm tra ảnh
 
 - [ ] Fine-tune model tiền, báo cáo độ chính xác từng mệnh giá trên bộ dev. Chưa đạt mức ở PRD mục 5 thì chụp thêm và train lại.
 - [ ] Kiểm tra mờ, tối, lóa (PR). Skill: `mattpocock-skills:tdd`, test 7.
-- [ ] Quy tắc chạm mép và câu chỉ hướng (PR). Skill: `mattpocock-skills:tdd`, test 2, 3 và 5.
+- [ ] Quy tắc chạm mép và câu chỉ hướng (PR). Skill: `mattpocock-skills:tdd`, test 2, 3, 5 và 30.
 - [ ] Chụp held-out phần tiền: 200 ảnh, khoảng 50 tờ, đủ 9 mệnh giá. Ở mỗi chế độ, hai phần ba là ảnh khó và ít nhất 50 ảnh do người khác chụp. Không mở ra để chỉnh hệ thống.
 
-**Xong khi:** test 2, 3, 5, 7 xanh; có bảng nhầm lẫn giữa các mệnh giá.
+**Xong khi:** test 2, 3, 5, 7, 30 xanh; có bảng nhầm lẫn giữa các mệnh giá.
 
 ### Tuần 6 (25/01 - 31/01): MVP
 
-- [ ] Verifier và các mã kết thúc: chỉ trả lời khi hai nguồn khớp (PR). Skill: `mattpocock-skills:tdd`, test 6, 8, 9, 15, 16, 18 và 19. Phải xong trước web app để MVP không đọc ra số chưa kiểm chứng.
+- [ ] Verifier và các mã kết thúc: chỉ trả lời khi hai nguồn khớp (PR). Skill: `mattpocock-skills:tdd`, test 6, 8, 9, 15, 16, 18, 19, 26, 29 và 31. Phải xong trước web app để MVP không đọc ra số chưa kiểm chứng.
 - [ ] Web app hai nút, chụp từng ảnh, câu trả lời do TalkBack và VoiceOver đọc, giới hạn 3 lần chụp lại (PR). Skill: `agent-skills:frontend-ui-engineering`, test 17.
 - [ ] Tự làm test 1, 2, 4, 5, 7, 16 trên điện thoại thật.
 - [ ] Sơ đồ kiến trúc trong README; gộp `develop` vào `main`.
@@ -88,16 +88,17 @@ Bước không ghi skill là việc phải tự làm.
 
 ### Tuần 7 (01/02 - 07/02, vướng Tết): chuẩn bị eval
 
-- [ ] Hiệu chỉnh ngưỡng của B3 trên bộ dev, rồi chọn ngưỡng B2 để coverage gần B3 nhất (PR).
+- [ ] Chỉnh và khóa B3 trên bộ dev; chọn cách hỏi 5 lần mạnh hơn cho B2 (PR).
+- [ ] Đo trên dev tỷ lệ lỗi mà nguồn thứ hai chặn được, thay các số guess trong `scripts/power_check.py`, rồi chốt số ảnh held-out và lời hứa của từng chế độ. Thiếu thì chụp thêm, tối đa 300 ảnh mỗi chế độ.
 - [ ] Nhờ người thứ hai gán nhãn khoảng 100 ảnh, mỗi chế độ một nửa, tính kappa.
 - [ ] Khóa held-out: ghi SHA-256 vào manifest. Chụp bộ red-team theo 5 giả thuyết thất bại của PRD.
-- [ ] Viết PREREG trước khi chạy: hai phép so chính (hạn dùng và tiền) B3 với B2 ở cùng coverage, mỗi phép ở mức 2,5%, bootstrap theo sản phẩm hoặc tờ tiền, cách xử lý khi coverage lệch. Skill: `/mattpocock-skills:grill-me` để tìm lỗ hổng trong thiết kế thí nghiệm.
+- [ ] Viết PREREG trước khi chạy: hai phép so chính (hạn dùng và tiền) B3 với B2 khi trả lời cùng số ảnh, permutation test theo sản phẩm hoặc tờ tiền ở mức 2,5%, cách khớp số ảnh. Nhờ một model khác hãng phản biện. Skill: `/mattpocock-skills:grill-me` để tìm lỗ hổng trong thiết kế thí nghiệm.
 
 **Xong khi:** PREREG đã merge trước lần chạy held-out đầu tiên.
 
 ### Tuần 8 (08/02 - 14/02, vướng Tết): eval chính
 
-- [ ] Gọi Gemini 5 lần cho mỗi ảnh held-out và lưu lại, rồi tính B1, B2, B3 và B3 bỏ bước kiểm tra ảnh từ các câu đã lưu; kiểm tra ràng buộc cứng ở PRD mục 1; chạy red-team. Đây là kết quả chính.
+- [ ] Gọi Gemini 5 lần cho mỗi ảnh held-out và lưu lại, rồi tính B1, B2, B3 và hai kết quả phụ ở PRD mục 1 từ các câu đã lưu; tách riêng ảnh An chụp và ảnh người khác chụp; kiểm tra ràng buộc cứng ở PRD mục 1; chạy red-team. Đây là kết quả chính.
 - [ ] Vẽ đường cong risk-coverage cho từng chế độ, tách nhóm dễ và nhóm khó. Skill: `dataviz`.
 - [ ] Tự chụp khi khung hình tốt (PR). Skill: `mattpocock-skills:tdd`, test 13 và 14. Trễ thì cắt bước này đầu tiên.
 
@@ -108,7 +109,7 @@ Bước không ghi skill là việc phải tự làm.
 - [ ] Rà bảo mật và riêng tư trước khi có người dùng thật. Skill: `/security-review`.
 - [ ] Deploy có HTTPS, vì trình duyệt chỉ mở camera trên trang HTTPS.
 - [ ] Phiếu đồng ý và tiêu chí pilot (PRD mục 6), chốt trước khi đo.
-- [ ] Kiểm tra ngưỡng dừng ở brief mục 6 cho từng chế độ. Chưa đạt thì không pilot chế độ đó.
+- [ ] Kiểm tra cổng an toàn ở brief mục 6 cho từng chế độ. Chưa đạt thì không pilot chế độ đó.
 - [ ] Pilot vòng 1, phân loại phản hồi, sửa lỗi nặng nhất trước (PR).
 
 **Xong khi:** mỗi lỗi gặp trong pilot có một ca trong bộ red-team.

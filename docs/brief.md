@@ -1,6 +1,6 @@
 # Brief - MatViet
 
-Bản v2.1 ngày 22/12/2026, theo khung brief của P-078: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006, sửa ADR-004 và ADR-005).
+Bản v2.2 ngày 22/12/2026, theo khung brief của P-078: hạn dùng và tiền là hai phần chính ngang nhau (ADR-006); điều kiện đi tiếp và cổng an toàn trước pilot sửa sau phản biện (ADR-007).
 Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc sửa sau các buổi phỏng vấn ở tuần 2 (`docs/research/interviews.md`).
 
 ## 1. Problem statement
@@ -9,7 +9,7 @@ Mọi chỗ ghi (chờ phỏng vấn) hoặc (guess) được điền hoặc s�
 - **Workflow:** Khi cần biết hạn sử dụng hay mệnh giá tờ tiền, họ nhờ người sáng mắt, tự sờ (với tiền), hoặc chụp ảnh và hỏi một ứng dụng AI (guess, chờ phỏng vấn).
 - **Bottleneck:** Khó chĩa camera cho trúng khi không nhìn thấy; khi ảnh mờ hoặc lệch, AI có thể vẫn trả lời tự tin và người dùng không tự kiểm tra lại được.
 - **Impact:** Dùng đồ đã hết hạn, đưa nhầm tiền (chờ phỏng vấn: cần lời kể về lần gần nhất chuyện này xảy ra).
-- **Success metric:** Ở từng chế độ, ít lỗi nguy hiểm hơn cách từ chối đơn giản nhất quanh Gemini (B2), ở cùng mức coverage. Chi tiết ở PRD mục 1.
+- **Success metric:** Ở từng chế độ, ít lỗi nguy hiểm hơn cách từ chối đơn giản nhất quanh Gemini (B2), khi cả hai trả lời cùng số ảnh. Chi tiết ở PRD mục 1.
 - **Boundary:** Chỉ hạn sử dụng và tiền. Không đọc nhãn, không mô tả, không dẫn đường, không tư vấn thuốc (PRD non-goals).
 
 ## 2. Who first
@@ -35,11 +35,12 @@ Hỗ trợ:
 
 - Trong khảo sát của AFB ở Mỹ, 61 người mù và thị lực kém, tức 21% số người dùng AI mô tả ảnh, nói AI đã sai và gây hại cho họ ([AFB, 8/2026](https://afb.org/sites/default/files/2026-09/New%20Doors%20New%20Locks%20-%20AI%20Blindness%20Report%20-%20Accessible.pdf)).
 - Khi mô tả sản phẩm, VLM tốt nhất đúng 98% trên ảnh đẹp nhưng chỉ 75% trên ảnh có lỗi chất lượng ([CHI 2026](https://arxiv.org/abs/2511.08917)).
-- Trên 600 nhãn thực phẩm Việt Nam, VLM đọc trường hạn dùng kém hơn tên sản phẩm ([Discover Artificial Intelligence, 2026](https://link.springer.com/article/10.1007/s44163-026-02877-7); mới đọc tóm tắt và [repo](https://github.com/hoadm-net/ViFoodLabel-VLM), chưa đọc toàn văn).
+- Trên 600 nhãn thực phẩm Việt Nam, 2 trong 7 VLM đọc trường hạn dùng kém rõ so với tên sản phẩm, ví dụ GPT-5.4 đạt 0,58 so với 0,85 ([Discover Artificial Intelligence, 2026](https://link.springer.com/article/10.1007/s44163-026-02877-7)). Phần lớn trường này không phải là ngày, và Gemini không có trong bảng điểm.
 - Chỉ dặn VLM từ chối và hướng dẫn chụp lại thì vẫn còn 16-29% ảnh không trả lời được bị trả lời bịa ([answer-or-guide](https://github.com/martinBlancoDev/answer-or-guide), dự án GitHub, chưa qua bình duyệt).
 
 Ngược với MatViet:
 
+- Từ chối khi các VLM đọc OCR không đồng thuận đã có người làm ([Consensus Entropy](https://arxiv.org/abs/2504.11101), [Geometric Risk Controller](https://arxiv.org/abs/2603.19790)).
 - Cũng dự án đó cho thấy riêng việc đổi prompt đã giảm tỷ lệ bịa từ 48-67% xuống 16-29%, không cần thêm module nào.
 - Gemini Guided Vision miễn phí trên Android và chỉ người dùng cách di chuyển camera ([Google, 10/2026](https://blog.google/innovation-and-ai/products/gemini-app/guided-vision-gemini-live/)). Chưa biết có hỗ trợ tiếng Việt không.
 - Be My Eyes mở bản beta video trực tiếp với AI ([18/12/2026](https://www.bemyeyes.com/news/be-my-eyes-launches-live-ai-visual-assistance/)).
@@ -75,13 +76,10 @@ MatViet không thay thế Gemini. MatViet là một lớp kiểm chứng quanh G
 Các ngưỡng dưới đây là guess.
 
 - **Điều kiện A, có nhu cầu:** ít nhất 3 trong 5 người đầu tiên kể được một lần gặp khó với hạn dùng hoặc với tiền. Ghi riêng từng loại.
-- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Nếu chưa đạt, thêm ảnh khó hơn và thử lại một lần. Đạt B khi ít nhất một chế độ đạt.
+- **Điều kiện B, cách hiện có còn sai:** xét riêng từng chế độ. Các ứng dụng hiện có sai tự tin ít nhất 3 trong 20 món đồ (hoặc 20 tờ tiền), **và** Gemini được dặn từ chối vẫn sai tự tin ít nhất 3 trong 40 ảnh probe của chế độ đó. Tiêu chí chụp ảnh khó được khóa trước khi chụp. Chưa đạt thì được chụp thêm một bộ khó hơn, ghi rõ là bộ mở rộng và báo cáo riêng, không gộp vào 40 ảnh đầu. Đạt B khi ít nhất một chế độ đạt.
 
-Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao. Số lỗi trong 40 ảnh probe của mỗi chế độ quyết định chế độ đó được hứa gì:
-
-- **0-2 lỗi, sau khi đã thử lại:** báo cáo rằng Gemini đã đủ tốt ở chế độ này; không hứa B3 thắng.
-- **3-5 lỗi:** tăng held-out của chế độ đó lên 300 ảnh; chỉ hứa kết quả mô tả và phân loại lỗi.
-- **Từ 6 lỗi trở lên:** hứa phép so B3 với B2 như thiết kế.
+Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao.
+Probe chỉ quyết định có đi tiếp hay không. **Lời hứa của từng chế độ** (phép so có kết luận, hay chỉ mô tả và phân loại lỗi) được chốt ở tuần 7 theo bộ dev, cùng lúc với số ảnh held-out (PRD mục 1).
 
 | Kết quả | Quyết định |
 | --- | --- |
@@ -90,13 +88,14 @@ Cả hai chế độ đều được xây và đo, dù kết quả probe ra sao.
 | Chưa phỏng vấn đủ 3 người | **Not yet:** lùi hạn một tuần, rồi theo rủi ro 1 của PRD |
 | Không đạt cả hai | **No-go:** đổi bài toán, giữ lại bộ khung đánh giá |
 
-### Ngưỡng dừng trước pilot
+### Cổng an toàn trước pilot
 
-Không đưa một chế độ cho người dùng pilot nếu, trên held-out, có bất kỳ điều nào sau:
+Cổng này xét an toàn, tách khỏi kiểm định thống kê: B3 không cần thắng có ý nghĩa thống kê mới được pilot.
+Một chế độ chỉ được đưa cho người dùng khi, trên held-out, đạt **tất cả**:
 
-- ràng buộc cứng ở PRD mục 1 bị vi phạm, dù chỉ một lần;
-- B3 không ít lỗi nguy hiểm hơn B2 ở cùng coverage;
-- B3 có hơn 2 lỗi nguy hiểm (guess);
-- coverage dưới 60% (guess).
+- ràng buộc cứng ở PRD mục 1 không bị vi phạm lần nào;
+- B3 không có nhiều lỗi nguy hiểm hơn B2 khi trả lời cùng số ảnh;
+- không quá 3% (guess) số câu trả lời của B3 là lỗi nguy hiểm;
+- coverage từ 60% trở lên (guess).
 
-Khi đó báo cáo kết quả như một phát hiện, và chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp. Điều kiện từ pilot vòng 1 sang vòng 2 nằm ở PRD mục 6.
+Không đạt thì báo cáo kết quả như một phát hiện, và chỉ giữ phần kiểm tra ảnh và hướng dẫn chụp. Điều kiện từ pilot vòng 1 sang vòng 2 nằm ở PRD mục 6.

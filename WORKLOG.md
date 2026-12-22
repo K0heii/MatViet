@@ -58,7 +58,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 - (+) Answers "why not just call Gemini?" with a measurement, and drops two components.
 - (+) The "at most 1% errors" target, which 200 photos cannot prove, becomes a paired comparison.
-- (-) Coverage is capped by the second source; week 2 measures it and ADR-007 records the choice.
+- (-) Coverage is capped by the second source; week 2 measures it and a later ADR records the choice.
 - (-) Photos go to a foreign service, so the pilot needs consent and a check of the data terms.
 - (-) If Gemini is already nearly error-free on hard photos, the project changes direction.
 
@@ -92,7 +92,23 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 - (+) The fine-tuned banknote model covers a possible requirement to train a model.
 - (-) Twice the held-out photos, about 50 products and 50 banknotes, all taken by hand.
 - (-) The stricter level needs 7 photos in favour of B3 instead of 6 (`scripts/power_check.py`).
-- (-) Banknote photos stay private: Decree 87/2023/NĐ-CP limits copying images of Vietnamese money (summary read, full text not yet).
+- (-) Banknote photos stay private: Decree 87/2023/NĐ-CP limits copying images of Vietnamese money (`docs/research/open-questions.md`).
+
+### [ADR-007] Isolate the second source, and refuse every date with two readings (22/12/2026)
+
+**Context**: Three adversarial reviews of the PRD (the last in `docs/research/gemini-evaluation.md` section 7) found that B3 also had code rules B2 lacked, that "nearest coverage" could make a useless B3 win, and that both sources can agree on a wrong date.
+
+**Options**: keep the design and note the limits; fix the experiment only; fix the experiment and the verifier rules.
+
+**Decision**: fix both. B2 shares B3's photo check and code rules, and answers exactly as many photos. The main test permutes per item. A date is used only when one reading is valid. Exit codes follow one ordered list, and Gemini is not called when the second source sees nothing. The held-out size and the promise of each mode are set from the dev set. This replaces the coverage matching in ADR-005 and the fixed photo counts in ADR-006.
+
+**Consequences**:
+
+- (+) A win can only come from the second source and the position box it gives.
+- (+) "HSD 25.12.28", a production date read as an expiry date, and an expired product now have a rule and a test.
+- (-) More refusals: 2-digit years starting with 23 to 31, one-digit days, unlabelled dates, any note touching the edge.
+- (-) Power depends mostly on the share of errors the second source stops; at 75% even 300 photos are too few.
+- (-) Swapping OCR for another vendor's VLM is no longer an option, so weak OCR means low coverage.
 
 ---
 
@@ -102,6 +118,7 @@ Each ADR is accepted when An merges the pull request that adds it, unless it say
 
 | Who | What | Time |
 | --- | --- | --- |
+| An | Research and three adversarial reviews applied: fair B2, ordered exit codes, date-reading rules, tests 21-31, new power simulation (ADR-007) | - |
 | An | PRD compared with P-078: retake limit, two more exit codes, zero-violation rule, label matching, pilot round 2 gate, tests 17-20 | - |
 | An | Expiry dates and banknotes made equal main tasks: 200 held-out photos each, two comparisons, tests 15 and 16 (ADR-006) | - |
 
