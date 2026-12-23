@@ -37,3 +37,7 @@ MatViet is a solo graduation project, but every change still goes through a pull
 | `make lint` | `ruff check .` then `ruff format --check .` | Lint and formatting check |
 | `make format` | `ruff format .` then `ruff check --fix .` | Format and fix what ruff can |
 | `make check` | lint, then test | What CI runs |
+| - | `python -m pip install -r requirements-ocr.txt` | PaddleOCR, large; only needed for `probe ocr` |
+| - | `python -m scripts.probe manifest` | List new probe photos and show which labels are missing |
+| - | `python -m scripts.probe gemini --limit 2` | Real, paid Gemini calls; drop `--limit` for every photo |
+| - | `python -m scripts.probe ocr`, then `python -m scripts.probe report` | OCR on the same photos, then the tables |
